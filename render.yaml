@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nicolle-portfolio
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: HF_TOKEN
+        value: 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
+      - key: PYTHON_VERSION
+        value: 3.11.0
