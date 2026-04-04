@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Nicolle Sáenz · Artesana & Tejedora</title>
+<!-- LOGO EN PESTAÑA (FAVICON) -->
+<link rel="icon" type="image/jpeg" href="/logo.jpeg"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500&display=swap" rel="stylesheet"/>
 <style>
 :root{
@@ -206,50 +208,93 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .gallery-img-wrap .del-btn:hover{background:rgba(220,30,30,1)}
 .gallery-empty{
   grid-column:1/-1;
-  text-align:center;padding:.8rem;
-  font-size:.75rem;color:rgba(253,245,220,.4);
-  font-family:'Raleway',sans-serif;
-  border:1px dashed rgba(201,162,39,.2);
-  border-radius:8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+}
+.sol-vacio{
+  width:48px;
+  height:48px;
+  animation: girarSol 20s linear infinite;
+}
+@keyframes girarSol{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+.sol-vacio circle, .sol-vacio line{
+  stroke:var(--oro);
+  opacity:.5;
 }
 
-/* UPLOAD ZONE */
+/* ZONA UPLOAD - SOLO EL SOL, SIN TEXTO */
 .card-upload{
   padding:.6rem 1rem 1rem;
+  display:flex;
+  justify-content:center;
 }
 .upload-zone{
   border:2px dashed rgba(201,162,39,.3);
-  border-radius:8px;
-  padding:.8rem;
-  text-align:center;
+  border-radius:50%;
+  width:56px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   cursor:pointer;
-  transition:border-color .25s,background .25s;
+  transition:all .25s;
+  background:rgba(0,0,0,.2);
+  position:relative;
 }
 .upload-zone:hover,.upload-zone.drag-over{
   border-color:var(--oro);
-  background:rgba(201,162,39,.08);
+  background:rgba(201,162,39,.15);
+  transform:scale(1.05);
 }
-.upload-zone input[type=file]{
-  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+.upload-zone input{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  cursor:pointer;
+  border-radius:50%;
 }
-.upload-zone .uz-icon{font-size:1.4rem;display:block;margin-bottom:4px}
-.upload-zone .uz-txt{
-  font-family:'Raleway',sans-serif;font-size:.68rem;
-  color:rgba(245,230,163,.6);
+.upload-icon{
+  font-size:1.6rem;
+  display:block;
 }
-.upload-zone .uz-txt strong{color:var(--oro-suave)}
 .upload-progress{
-  height:3px;background:rgba(201,162,39,.2);border-radius:2px;
-  margin-top:6px;overflow:hidden;display:none;
+  height:3px;
+  background:rgba(201,162,39,.2);
+  border-radius:2px;
+  margin-top:6px;
+  overflow:hidden;
+  display:none;
+  position:absolute;
+  bottom:-8px;
+  left:0;
+  right:0;
 }
 .upload-progress-bar{
-  height:100%;width:0%;
+  height:100%;
+  width:0%;
   background:linear-gradient(90deg,var(--oro),var(--oro-claro));
   transition:width .3s;
 }
 .upload-msg{
-  font-family:'Raleway',sans-serif;font-size:.65rem;
-  text-align:center;margin-top:5px;display:none;
+  font-family:'Raleway',sans-serif;
+  font-size:.6rem;
+  text-align:center;
+  margin-top:5px;
+  display:none;
+  position:absolute;
+  bottom:-22px;
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  background:rgba(0,0,0,.7);
+  padding:2px 8px;
+  border-radius:12px;
 }
 .upload-msg.ok{color:#4ade80}
 .upload-msg.err{color:#f87171}
@@ -516,7 +561,6 @@ footer span{color:var(--oro);opacity:1}
         <p class="sec-texto">Soy tejedora artesana en macramé, crochet y mostacilla. Mi inspiración nace del aliento de los seres que hacen posible este movimiento, y de la <em>riqueza natural que guarda cada territorio</em>.<br/><br/>El corazón de este proyecto son los <em>cristales, piedras preciosas y metales</em>, creando piezas cargadas de minimalismo, historia y belleza. Con fibras de hilo encerado, algodón, poliéster y seda.<br/><br/>La transformación de piedras preciosas en joyas elegantes y exclusivas <em>es la raíz de este proceso</em>.</p>
       </div>
       <div class="reveal" style="display:flex;justify-content:center">
-        <!-- TU LOGO REAL: logo.jpeg -->
         <img src="/logo.jpeg" alt="Logo Nicolle Sáenz - Tejido Ancestral" class="logo-ancestral" onerror="this.src='https://placehold.co/320x340/c9a227/040d1e?text=NICOLLE%20SAENZ'">
       </div>
     </div>
@@ -688,18 +732,28 @@ function buildCards(){
       </div>
       <div class="card-gallery">
         <div class="gallery-grid" id="gallery-${s.slug}">
-          <div class="gallery-empty">Aún no hay fotos · sube la primera ✨</div>
+          <div class="gallery-empty">
+            <svg class="sol-vacio" viewBox="0 0 50 50" width="40" height="40">
+              <circle cx="25" cy="25" r="18" fill="none" stroke="#c9a227" stroke-width="1.2" opacity=".5"/>
+              <circle cx="25" cy="25" r="10" fill="none" stroke="#c9a227" stroke-width="1" opacity=".4"/>
+              <line x1="25" y1="3" x2="25" y2="9" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+              <line x1="25" y1="41" x2="25" y2="47" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+              <line x1="3" y1="25" x2="9" y2="25" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+              <line x1="41" y1="25" x2="47" y2="25" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+              <line x1="9" y1="9" x2="13" y2="13" stroke="#c9a227" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+              <line x1="37" y1="37" x2="41" y2="41" stroke="#c9a227" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+              <line x1="41" y1="9" x2="37" y2="13" stroke="#c9a227" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+              <line x1="13" y1="37" x2="9" y2="41" stroke="#c9a227" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+            </svg>
+          </div>
         </div>
       </div>
       <div class="card-upload">
         <div class="upload-zone" id="uz-${s.slug}">
           <input type="file" accept="image/*" multiple id="inp-${s.slug}"/>
-          <span class="uz-icon">📷</span>
-          <p class="uz-txt">Arrastra o <strong>selecciona</strong> imágenes<br/><span style="opacity:.5">JPG · PNG · WEBP · hasta 10MB</span></p>
+          <span class="upload-icon">📷</span>
         </div>
-        <div class="upload-progress" id="prog-${s.slug}">
-          <div class="upload-progress-bar" id="progbar-${s.slug}"></div>
-        </div>
+        <div class="upload-progress" id="prog-${s.slug}"><div class="upload-progress-bar" id="progbar-${s.slug}"></div></div>
         <div class="upload-msg" id="umsg-${s.slug}"></div>
       </div>
     `;
