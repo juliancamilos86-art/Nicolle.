@@ -3,13 +3,13 @@ import requests
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, send_file
 from flask_cors import CORS
 
 # ============================================================
 # CONFIGURACIÓN
 # ============================================================
-app = Flask(__name__)
+app = Flask(__name__, static_folder='.', static_url_path='')
 CORS(app)
 
 # ── HuggingFace ──
@@ -29,7 +29,7 @@ cloudinary.config(
     secure     = True
 )
 
-# 🔐 CONTRASEÑA PARA SUBIR IMÁGENES (solo quien la sabe puede subir)
+# 🔐 CONTRASEÑA PARA SUBIR Y ELIMINAR IMÁGENES
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
 
 # Servicios válidos (slugs)
@@ -80,6 +80,11 @@ Responde siempre en español, de forma cálida y breve (máximo 2-3 párrafos). 
 @app.route("/")
 def index():
     return render_template("index.html")
+
+# ── SERVIR LOGO ESTÁTICAMENTE ──
+@app.route('/logo.jpeg')
+def serve_logo():
+    return send_file('logo.jpeg', mimetype='image/jpeg')
 
 @app.route("/api/health")
 def health():
@@ -138,7 +143,6 @@ def upload_image(servicio):
         return jsonify({"success": False, "error": "Servicio no válido"}), 400
 
     # 🔐 VERIFICAR CONTRASEÑA
-    # La contraseña puede venir en el header 'X-Upload-Password' o en el form 'password'
     password = request.form.get("password") or request.headers.get("X-Upload-Password")
     if password != UPLOAD_PASSWORD:
         return jsonify({"success": False, "error": "Contraseña incorrecta. No autorizado para subir imágenes."}), 401
@@ -150,7 +154,6 @@ def upload_image(servicio):
     if file.filename == "":
         return jsonify({"success": False, "error": "Archivo sin nombre"}), 400
 
-    # Verificar que sea imagen
     allowed = {"jpg", "jpeg", "png", "webp", "gif"}
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
     if ext not in allowed:
@@ -198,22 +201,27 @@ def list_images(servicio):
             }
             for r in result.get("resources", [])
         ]
-        # Más recientes primero
         images.sort(key=lambda x: x["created"], reverse=True)
         return jsonify({"success": True, "images": images})
     except Exception as e:
         print(f"Error listar imágenes: {e}")
         return jsonify({"success": True, "images": []})
 
-# ── ELIMINAR IMAGEN ──
+# ── ELIMINAR IMAGEN (CON CONTRASEÑA PROTEGIDA) ──
 @app.route("/api/delete-image", methods=["POST"])
 def delete_image():
     try:
-        data      = request.get_json(force=True)
+        data = request.get_json(force=True)
         public_id = data.get("public_id", "")
-        # Solo permitir eliminar imágenes de la carpeta "nicolle/"
+        password = data.get("password") or request.headers.get("X-Delete-Password")
+        
+        # 🔐 VERIFICAR CONTRASEÑA PARA ELIMINAR
+        if password != UPLOAD_PASSWORD:
+            return jsonify({"success": False, "error": "Contraseña incorrecta. No autorizado para eliminar imágenes."}), 401
+        
         if not public_id.startswith("nicolle/"):
             return jsonify({"success": False, "error": "No autorizado"}), 403
+        
         cloudinary.uploader.destroy(public_id)
         return jsonify({"success": True})
     except Exception as e:
