@@ -39,11 +39,10 @@ cloudinary.config(
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
 PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 
-# ── WOMPI PASARELA DE PAGO (MODO SANDBOX - PRUEBAS) ──
-# ✅ ESTA ES LA CONFIGURACIÓN CORRECTA PARA PRUEBAS
+# ── WOMPI PASARELA DE PAGO ──
 WOMPI_PUBLIC_KEY = os.getenv("WOMPI_PUBLIC_KEY", "pub_test_IH39NLrr8MP7KZrXNf6SpTSPWKHDkjfA")
 WOMPI_PRIVATE_KEY = os.getenv("WOMPI_PRIVATE_KEY", "prv_test_Lih0RSlUNGG1kymfMqnz1aIEqv91ajOa")
-WOMPI_API_URL = "https://api-sandbox.wompi.co/v1"  # ← SANDBOX (PRUEBAS)
+WOMPI_API_URL = "https://api-sandbox.wompi.co/v1"  # SANDBOX
 WOMPI_EVENTS_KEY = os.getenv("WOMPI_EVENTS_KEY", "")
 WOMPI_INTEGRITY_KEY = os.getenv("WOMPI_INTEGRITY_KEY", "")
 
@@ -59,7 +58,6 @@ SERVICIOS_VALIDOS = [
     "disenos-personalizados"
 ]
 
-# Decorador para verificar autenticidad de webhooks de Wompi
 def verify_wompi_signature(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -72,7 +70,6 @@ def verify_wompi_signature(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# ── System prompt chatbot ──
 SYSTEM_PROMPT = """Eres el asistente virtual de Nicolle Sáenz, artesana y tejedora de Madrid, Cundinamarca, Colombia.
 
 Tu objetivo es ayudar a sus clientes y seguidores a conocer su trabajo, creaciones y servicios.
@@ -257,7 +254,7 @@ def delete_image():
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 WOMPI - PASARELA DE PAGO (SANDBOX - PRUEBAS) 🟢
+# 🟢 WOMPI - PASARELA DE PAGO 🟢
 # ============================================================
 
 @app.route("/api/create-payment", methods=["POST"])
@@ -291,7 +288,7 @@ def create_payment():
             "reference": reference,
             "customer_data": {
                 "email": customer_email,
-                "name": customer_name[:100]
+                "full_name": customer_name[:100]  # ✅ CORREGIDO: "name" → "full_name"
             },
             "payment_method": {
                 "type": "CARD",
