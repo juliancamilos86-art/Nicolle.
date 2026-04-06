@@ -42,7 +42,7 @@ UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
 PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 
 # ── WOMPI LINK DE PAGO DIRECTO ──
-WOMPI_PAYMENT_LINK = "https://checkout.wompi.co/l/test_VPOS_3tChfB"
+WOMPI_PAYMENT_LINK = "https://checkout.wompi.co/l/test_2rnfcg"
 
 # Archivo para guardar órdenes (en producción usa una base de datos)
 ORDENES_FILE = "ordenes.json"
