@@ -41,7 +41,7 @@ cloudinary.config(
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
 PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 
-# ── WOMPI LINK DE PAGO DIRECTO ──
+# ── WOMPI LINK DE PAGO DIRECTO (ACTUALIZADO) ──
 WOMPI_PAYMENT_LINK = "https://checkout.wompi.co/l/test_2rnfcg"
 
 # Archivo para guardar órdenes (en producción usa una base de datos)
@@ -111,10 +111,6 @@ Responde siempre en español, de forma cálida y breve (máximo 2-3 párrafos). 
 
 @app.route("/")
 def index():
-    # Limpiar carrito si viene de un pago exitoso
-    if request.args.get('payment') == 'success':
-        # El carrito se limpiará desde el frontend
-        pass
     return render_template("index.html")
 
 @app.route('/logo.jpeg')
@@ -279,17 +275,18 @@ def create_payment():
             return jsonify({"success": False, "error": "Monto inválido"}), 400
         
         # Guardar el carrito en sesión para recuperarlo después del pago
-        session['pending_order'] = {
-            'carrito': carrito,
-            'total': amount,
-            'fecha': datetime.now().isoformat(),
-            'referencia': f"NICOLLE-{int(time.time())}"
-        }
+        if carrito:
+            session['pending_order'] = {
+                'carrito': carrito,
+                'total': amount,
+                'fecha': datetime.now().isoformat(),
+                'referencia': f"NICOLLE-{int(time.time())}"
+            }
         
-        # URL de tu sitio (actualizar con tu dominio real)
+        # URL de tu sitio
         TU_SITIO_URL = "https://nicolle-saenz.onrender.com"
         
-        # Crear URL de pago con return_url
+        # Crear URL de pago con return_url (redirección automática)
         payment_url = f"{WOMPI_PAYMENT_LINK}?amount={int(amount)}&return_url={TU_SITIO_URL}/payment-result"
         
         return jsonify({
@@ -382,22 +379,13 @@ def payment_result():
             }
         </style>
         <script>
-            // Notificar al servidor que el pago fue exitoso
-            fetch('/api/confirmar-pago', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({referencia: window.location.search})
-            }).then(() => {
-                // Limpiar el carrito en localStorage
-                localStorage.removeItem('carrito_nicolle');
-                // Mostrar mensaje de éxito
-                console.log('Carrito limpiado y orden guardada');
-            }).catch(e => console.log('Error:', e));
+            // Limpiar el carrito en localStorage
+            localStorage.removeItem('carrito_nicolle');
             
-            // Redirigir a la tienda después de 5 segundos
+            // Redirigir a la tienda después de 3 segundos
             setTimeout(function() {
-                window.location.href = '/?payment=success';
-            }, 5000);
+                window.location.href = '/';
+            }, 3000);
         </script>
     </head>
     <body>
@@ -406,7 +394,7 @@ def payment_result():
             <p>Has adquirido una pieza única, <strong>hecha a mano con amor</strong>.</p>
             <p>Nicolle se pondrá en contacto contigo para confirmar los detalles de tu pedido.</p>
             <p>💛 <strong>Tejidos con alma, hechos a mano</strong> 💛</p>
-            <p style="margin-top: 1rem; font-size: 0.8rem;">Serás redirigido en 5 segundos...</p>
+            <p style="margin-top: 1rem; font-size: 0.8rem;">Serás redirigido en 3 segundos...</p>
             <a href="/" class="btn">← Volver ahora</a>
         </div>
     </body>
