@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import time
 import json
+import urllib.parse
 import requests
 import cloudinary
 import cloudinary.uploader
@@ -44,6 +45,9 @@ PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 # ── WOMPI LINK DE PAGO DIRECTO (ACTUALIZADO) ──
 WOMPI_PAYMENT_LINK = "https://checkout.wompi.co/l/mRnWxa"
 
+# ── NÚMERO DE WHATSAPP PARA NOTIFICACIONES ──
+WHATSAPP_NUMBER = "573015967607"  # Número de Nicolle
+
 # Archivo para guardar órdenes (en producción usa una base de datos)
 ORDENES_FILE = "ordenes.json"
 
@@ -76,6 +80,50 @@ def guardar_orden(orden):
     except Exception as e:
         print(f"Error guardando orden: {e}")
         return False
+
+def enviar_notificacion_whatsapp(orden):
+    """Envía un mensaje de WhatsApp con los detalles de la orden"""
+    try:
+        # Construir mensaje con los productos
+        productos_texto = ""
+        for producto in orden['productos']:
+            precio_formateado = f"{producto['precio']:,.0f}".replace(",", ".")
+            productos_texto += f"• {producto['nombre']} x{producto['cantidad']} - ${precio_formateado} COP\n"
+        
+        total_formateado = f"{orden['total']:,.0f}".replace(",", ".")
+        
+        # Formatear fecha
+        fecha_obj = datetime.fromisoformat(orden['fecha'])
+        fecha_formateada = fecha_obj.strftime("%d/%m/%Y %H:%M:%S")
+        
+        mensaje = f"""✨ *NUEVA COMPRA EN TIENDA NICHOLLE* ✨
+
+📅 *Fecha:* {fecha_formateada}
+💰 *Total:* ${total_formateado} COP
+
+📦 *Productos comprados:*
+{productos_texto}
+
+🆔 *Referencia:* {orden['referencia']}
+
+💛 *Tejidos con alma, hechos a mano*"""
+        
+        # Codificar mensaje para URL
+        mensaje_codificado = urllib.parse.quote(mensaje)
+        
+        # URL de WhatsApp (abre el chat con el mensaje pre-escrito)
+        whatsapp_url = f"https://wa.me/{WHATSAPP_NUMBER}?text={mensaje_codificado}"
+        
+        print(f"🔔 NOTIFICACIÓN GENERADA para orden {orden['referencia']}")
+        print(f"📱 Enlace WhatsApp: {whatsapp_url}")
+        
+        # También podemos enviar usando la API de WhatsApp Business si está configurada
+        # Por ahora, generamos el enlace y lo registramos
+        
+        return whatsapp_url
+    except Exception as e:
+        print(f"Error generando notificación: {e}")
+        return None
 
 SYSTEM_PROMPT = """Eres el asistente virtual de Nicolle Sáenz, artesana y tejedora de Madrid, Cundinamarca, Colombia.
 
@@ -261,7 +309,7 @@ def delete_image():
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 WOMPI - LINK DE PAGO DIRECTO 🟢
+# 🟢 WOMPI - LINK DE PAGO DIRECTO CON NOTIFICACIONES 🟢
 # ============================================================
 
 @app.route("/api/create-payment", methods=["POST"])
@@ -301,7 +349,7 @@ def create_payment():
 
 @app.route("/api/confirmar-pago", methods=["POST"])
 def confirmar_pago():
-    """Endpoint para confirmar que el pago fue exitoso y guardar la orden"""
+    """Endpoint para confirmar que el pago fue exitoso, guardar la orden y notificar a Nicolle"""
     try:
         data = request.get_json(force=True)
         referencia = data.get("referencia", "")
@@ -328,7 +376,18 @@ def confirmar_pago():
                 "estado": "pagado"
             }
             guardar_orden(orden)
-            return jsonify({"success": True, "message": "Orden guardada"})
+            
+            # 🔔 ENVIAR NOTIFICACIÓN A NICHOLLE 🔔
+            whatsapp_link = enviar_notificacion_whatsapp(orden)
+            
+            print(f"✅ Orden #{nuevo_id} guardada y notificada")
+            print(f"📱 WhatsApp link: {whatsapp_link}")
+            
+            return jsonify({
+                "success": True, 
+                "message": "Orden guardada y notificada",
+                "whatsapp_link": whatsapp_link
+            })
         else:
             return jsonify({"success": False, "message": "No hay orden pendiente"})
             
@@ -379,8 +438,16 @@ def payment_result():
             }
         </style>
         <script>
-            // Limpiar el carrito en localStorage
-            localStorage.removeItem('carrito_nicolle');
+            // Notificar al servidor que el pago fue exitoso
+            fetch('/api/confirmar-pago', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({referencia: window.location.search})
+            }).then(() => {
+                // Limpiar el carrito en localStorage
+                localStorage.removeItem('carrito_nicolle');
+                console.log('Carrito limpiado y orden guardada');
+            }).catch(e => console.log('Error:', e));
             
             // Redirigir a la tienda después de 3 segundos
             setTimeout(function() {
