@@ -2,6 +2,7 @@ import os
 import secrets
 import hashlib
 import hmac
+import time
 import requests
 import cloudinary
 import cloudinary.uploader
@@ -39,12 +40,9 @@ cloudinary.config(
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
 PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 
-# ── WOMPI PASARELA DE PAGO ──
-WOMPI_PUBLIC_KEY = os.getenv("WOMPI_PUBLIC_KEY", "pub_test_IH39NLrr8MP7KZrXNf6SpTSPWKHDkjfA")
-WOMPI_PRIVATE_KEY = os.getenv("WOMPI_PRIVATE_KEY", "prv_test_Lih0RSlUNGG1kymfMqnz1aIEqv91ajOa")
-WOMPI_API_URL = "https://api-sandbox.wompi.co/v1"  # SANDBOX
-WOMPI_EVENTS_KEY = os.getenv("WOMPI_EVENTS_KEY", "")
-WOMPI_INTEGRITY_KEY = os.getenv("WOMPI_INTEGRITY_KEY", "")
+# ── WOMPI LINK DE PAGO DIRECTO (MÁS SIMPLE Y SEGURO) ──
+# ✅ TU LINK DE PAGO ACTUALIZADO
+WOMPI_PAYMENT_LINK = "https://checkout.wompi.co/l/test_VPOS_3tChfB"
 
 # Servicios válidos (slugs)
 SERVICIOS_VALIDOS = [
@@ -57,18 +55,6 @@ SERVICIOS_VALIDOS = [
     "piedras-cristales",
     "disenos-personalizados"
 ]
-
-def verify_wompi_signature(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        signature = request.headers.get('X-Signature')
-        if WOMPI_EVENTS_KEY and signature:
-            payload = request.get_data()
-            expected = hmac.new(WOMPI_EVENTS_KEY.encode(), payload, hashlib.sha256).hexdigest()
-            if not hmac.compare_digest(signature, expected):
-                return jsonify({"error": "Firma inválida"}), 401
-        return f(*args, **kwargs)
-    return decorated_function
 
 SYSTEM_PROMPT = """Eres el asistente virtual de Nicolle Sáenz, artesana y tejedora de Madrid, Cundinamarca, Colombia.
 
@@ -254,147 +240,35 @@ def delete_image():
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 WOMPI - PASARELA DE PAGO 🟢
+# 🟢 WOMPI - LINK DE PAGO DIRECTO (SIN PEDIR DATOS) 🟢
 # ============================================================
 
 @app.route("/api/create-payment", methods=["POST"])
 def create_payment():
-    if not WOMPI_PRIVATE_KEY:
-        return jsonify({"success": False, "error": "WOMPI no está configurado. Contacta al administrador."}), 500
-    
+    """
+    Crea un pago usando el link directo de Wompi
+    EL USUARIO NO NECESITA INGRESAR CORREO NI NOMBRE
+    Solo redirige al checkout con el monto total
+    """
     try:
         data = request.get_json(force=True)
-        
         amount = data.get("amount", 0)
+        
         if not isinstance(amount, (int, float)) or amount <= 0:
             return jsonify({"success": False, "error": "Monto inválido"}), 400
         
-        amount_in_cents = int(amount * 100)
-        currency = data.get("currency", "COP")
-        customer_email = data.get("customer_email", "").strip()
-        customer_name = data.get("customer_name", "").strip()
+        # Redirigir al link de pago con el monto
+        payment_url = f"{WOMPI_PAYMENT_LINK}?amount={int(amount)}"
         
-        if not customer_email or "@" not in customer_email:
-            return jsonify({"success": False, "error": "Correo electrónico inválido"}), 400
+        return jsonify({
+            "success": True,
+            "payment_url": payment_url,
+            "reference": f"NICOLLE-{int(time.time())}"
+        })
         
-        if not customer_name:
-            return jsonify({"success": False, "error": "Nombre requerido"}), 400
-        
-        reference = f"NICOLLE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(8)}"
-        
-        payload = {
-            "amount_in_cents": amount_in_cents,
-            "currency": currency,
-            "reference": reference,
-            "customer_data": {
-                "email": customer_email,
-                "full_name": customer_name[:100]  # ✅ CORREGIDO: "name" → "full_name"
-            },
-            "payment_method": {
-                "type": "CARD",
-                "installments": 1
-            },
-            "redirect_url": f"{request.host_url}payment-result",
-            "return_url": f"{request.host_url}payment-result"
-        }
-        
-        headers = {
-            "Authorization": f"Bearer {WOMPI_PRIVATE_KEY}",
-            "Content-Type": "application/json",
-            "User-Agent": "NicolleArtShop/1.0"
-        }
-        
-        response = requests.post(
-            f"{WOMPI_API_URL}/transactions",
-            headers=headers,
-            json=payload,
-            timeout=30
-        )
-        
-        result = response.json()
-        
-        if response.status_code == 201 and result.get("data"):
-            payment_url = result["data"].get("payment_link_url") or result["data"].get("redirect_url")
-            
-            return jsonify({
-                "success": True,
-                "transaction_id": result["data"].get("id"),
-                "payment_url": payment_url,
-                "reference": reference
-            })
-        else:
-            error_msg = result.get("error", {}).get("message", "Error al crear el pago")
-            print(f"Error Wompi: {result}")
-            return jsonify({
-                "success": False,
-                "error": error_msg
-            }), 400
-            
-    except requests.exceptions.Timeout:
-        return jsonify({"success": False, "error": "Tiempo de espera agotado. Intenta de nuevo."}), 504
     except Exception as e:
         print(f"Error crear pago: {e}")
         return jsonify({"success": False, "error": "Error interno. Contacta al administrador."}), 500
-
-@app.route("/api/payment-status/<transaction_id>", methods=["GET"])
-def payment_status(transaction_id):
-    if not WOMPI_PRIVATE_KEY:
-        return jsonify({"success": False, "error": "WOMPI no está configurado"}), 500
-    
-    if not transaction_id or len(transaction_id) > 100:
-        return jsonify({"success": False, "error": "ID inválido"}), 400
-    
-    try:
-        headers = {
-            "Authorization": f"Bearer {WOMPI_PRIVATE_KEY}",
-            "User-Agent": "NicolleArtShop/1.0"
-        }
-        
-        response = requests.get(
-            f"{WOMPI_API_URL}/transactions/{transaction_id}",
-            headers=headers,
-            timeout=30
-        )
-        
-        result = response.json()
-        
-        if response.status_code == 200 and result.get("data"):
-            status = result["data"].get("status")
-            return jsonify({
-                "success": True,
-                "status": status,
-                "transaction": result["data"]
-            })
-        else:
-            return jsonify({
-                "success": False,
-                "error": result.get("error", {}).get("message", "Error al consultar estado")
-            }), 400
-            
-    except requests.exceptions.Timeout:
-        return jsonify({"success": False, "error": "Tiempo de espera agotado"}), 504
-    except Exception as e:
-        print(f"Error consultar estado: {e}")
-        return jsonify({"success": False, "error": "Error interno"}), 500
-
-@app.route("/api/wompi-webhook", methods=["POST"])
-@verify_wompi_signature
-def wompi_webhook():
-    try:
-        data = request.get_json(force=True)
-        event = data.get("event")
-        transaction = data.get("data", {}).get("transaction", {})
-        
-        transaction_id = transaction.get("id")
-        status = transaction.get("status")
-        reference = transaction.get("reference")
-        
-        print(f"Webhook recibido: Evento={event}, ID={transaction_id}, Estado={status}, Ref={reference}")
-        
-        return jsonify({"success": True}), 200
-    except Exception as e:
-        print(f"Error en webhook: {e}")
-        return jsonify({"success": False}), 500
 
 @app.route("/payment-result")
 def payment_result():
@@ -404,7 +278,7 @@ def payment_result():
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Resultado del Pago - Nicolle Sáenz</title>
+        <title>¡Gracias por tu compra! - Nicolle Sáenz</title>
         <style>
             body {
                 font-family: 'Cormorant Garamond', Georgia, serif;
@@ -441,11 +315,11 @@ def payment_result():
     </head>
     <body>
         <div class="card">
-            <h1>✅ Pago Procesado</h1>
-            <p>Gracias por tu compra en <strong>Nicolle Sáenz</strong>.</p>
-            <p>Recibirás un correo de confirmación con los detalles de tu pedido.</p>
-            <p>✨ <strong>Tejidos con alma, hechos a mano ✨</strong></p>
-            <a href="/" class="btn">← Volver a la tienda</a>
+            <h1>✨ ¡Gracias por tu compra! ✨</h1>
+            <p>Has adquirido una pieza única, <strong>hecha a mano con amor</strong>.</p>
+            <p>Nicolle se pondrá en contacto contigo para confirmar los detalles de tu pedido.</p>
+            <p>💛 <strong>Tejidos con alma, hechos a mano</strong> 💛</p>
+            <a href="/" class="btn">← Seguir explorando</a>
         </div>
     </body>
     </html>
