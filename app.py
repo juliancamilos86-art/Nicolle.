@@ -3,6 +3,7 @@ import secrets
 import hashlib
 import hmac
 import time
+import json
 import requests
 import cloudinary
 import cloudinary.uploader
@@ -40,9 +41,11 @@ cloudinary.config(
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
 PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 
-# ── WOMPI LINK DE PAGO DIRECTO (MÁS SIMPLE Y SEGURO) ──
-# ✅ TU LINK DE PAGO ACTUALIZADO
+# ── WOMPI LINK DE PAGO DIRECTO ──
 WOMPI_PAYMENT_LINK = "https://checkout.wompi.co/l/test_VPOS_3tChfB"
+
+# Archivo para guardar órdenes (en producción usa una base de datos)
+ORDENES_FILE = "ordenes.json"
 
 # Servicios válidos (slugs)
 SERVICIOS_VALIDOS = [
@@ -55,6 +58,24 @@ SERVICIOS_VALIDOS = [
     "piedras-cristales",
     "disenos-personalizados"
 ]
+
+def guardar_orden(orden):
+    """Guarda una orden en el archivo JSON"""
+    try:
+        if os.path.exists(ORDENES_FILE):
+            with open(ORDENES_FILE, 'r') as f:
+                ordenes = json.load(f)
+        else:
+            ordenes = []
+        
+        ordenes.append(orden)
+        
+        with open(ORDENES_FILE, 'w') as f:
+            json.dump(ordenes, f, indent=2, default=str)
+        return True
+    except Exception as e:
+        print(f"Error guardando orden: {e}")
+        return False
 
 SYSTEM_PROMPT = """Eres el asistente virtual de Nicolle Sáenz, artesana y tejedora de Madrid, Cundinamarca, Colombia.
 
@@ -240,16 +261,11 @@ def delete_image():
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 WOMPI - LINK DE PAGO DIRECTO (SIN PEDIR DATOS) 🟢
+# 🟢 WOMPI - LINK DE PAGO DIRECTO 🟢
 # ============================================================
 
 @app.route("/api/create-payment", methods=["POST"])
 def create_payment():
-    """
-    Crea un pago usando el link directo de Wompi
-    EL USUARIO NO NECESITA INGRESAR CORREO NI NOMBRE
-    Solo redirige al checkout con el monto total
-    """
     try:
         data = request.get_json(force=True)
         amount = data.get("amount", 0)
@@ -257,7 +273,16 @@ def create_payment():
         if not isinstance(amount, (int, float)) or amount <= 0:
             return jsonify({"success": False, "error": "Monto inválido"}), 400
         
-        # Redirigir al link de pago con el monto
+        # Guardar el carrito en sesión para recuperarlo después del pago
+        carrito = data.get("carrito", [])
+        if carrito:
+            session['pending_order'] = {
+                'carrito': carrito,
+                'total': amount,
+                'fecha': datetime.now().isoformat(),
+                'referencia': f"NICOLLE-{int(time.time())}"
+            }
+        
         payment_url = f"{WOMPI_PAYMENT_LINK}?amount={int(amount)}"
         
         return jsonify({
@@ -268,7 +293,36 @@ def create_payment():
         
     except Exception as e:
         print(f"Error crear pago: {e}")
-        return jsonify({"success": False, "error": "Error interno. Contacta al administrador."}), 500
+        return jsonify({"success": False, "error": "Error interno"}), 500
+
+@app.route("/api/confirmar-pago", methods=["POST"])
+def confirmar_pago():
+    """Endpoint para confirmar que el pago fue exitoso y guardar la orden"""
+    try:
+        data = request.get_json(force=True)
+        referencia = data.get("referencia", "")
+        
+        # Recuperar la orden pendiente de la sesión
+        pending_order = session.pop('pending_order', None)
+        
+        if pending_order:
+            # Guardar la orden permanentemente
+            orden = {
+                "id": len(ordenes) + 1 if os.path.exists(ORDENES_FILE) else 1,
+                "referencia": pending_order['referencia'],
+                "fecha": pending_order['fecha'],
+                "total": pending_order['total'],
+                "productos": pending_order['carrito'],
+                "estado": "pagado"
+            }
+            guardar_orden(orden)
+            return jsonify({"success": True, "message": "Orden guardada"})
+        else:
+            return jsonify({"success": False, "message": "No hay orden pendiente"})
+            
+    except Exception as e:
+        print(f"Error confirmar pago: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
 
 @app.route("/payment-result")
 def payment_result():
@@ -312,6 +366,17 @@ def payment_result():
                 font-weight: bold;
             }
         </style>
+        <script>
+            // Al cargar la página, notificar que el pago fue exitoso
+            fetch('/api/confirmar-pago', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({referencia: window.location.search})
+            }).catch(e => console.log('Error:', e));
+            
+            // Limpiar el carrito en localStorage
+            localStorage.removeItem('carrito_nicolle');
+        </script>
     </head>
     <body>
         <div class="card">
