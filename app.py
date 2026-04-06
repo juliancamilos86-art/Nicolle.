@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 # CONFIGURACIÓN
 # ============================================================
 app = Flask(__name__, static_folder='.', static_url_path='')
-app.secret_key = os.getenv("SECRET_KEY", secrets.token_hex(32))  # Clave secreta para sesiones
+app.secret_key = os.getenv("SECRET_KEY", secrets.token_hex(32))
 CORS(app)
 
 # ── HuggingFace ──
@@ -37,15 +37,15 @@ cloudinary.config(
 
 # 🔐 CONTRASEÑA PARA SUBIR Y ELIMINAR IMÁGENES (SOLO ADMIN)
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD", "Nicolle2025")
-# Hash de la contraseña para mayor seguridad (nunca se guarda en texto plano)
 PASSWORD_HASH = hashlib.sha256(UPLOAD_PASSWORD.encode()).hexdigest()
 
-# ── WOMPI PASARELA DE PAGO ──
+# ── WOMPI PASARELA DE PAGO (MODO SANDBOX - PRUEBAS) ──
+# ✅ ESTA ES LA CONFIGURACIÓN CORRECTA PARA PRUEBAS
 WOMPI_PUBLIC_KEY = os.getenv("WOMPI_PUBLIC_KEY", "pub_test_IH39NLrr8MP7KZrXNf6SpTSPWKHDkjfA")
-WOMPI_PRIVATE_KEY = os.getenv("WOMPI_PRIVATE_KEY", "")
-WOMPI_API_URL = "https://api.wompi.co/v1"
-WOMPI_EVENTS_KEY = os.getenv("WOMPI_EVENTS_KEY", "")  # Para verificar webhooks
-WOMPI_INTEGRITY_KEY = os.getenv("WOMPI_INTEGRITY_KEY", "")  # Para integridad
+WOMPI_PRIVATE_KEY = os.getenv("WOMPI_PRIVATE_KEY", "prv_test_Lih0RSlUNGG1kymfMqnz1aIEqv91ajOa")
+WOMPI_API_URL = "https://api-sandbox.wompi.co/v1"  # ← SANDBOX (PRUEBAS)
+WOMPI_EVENTS_KEY = os.getenv("WOMPI_EVENTS_KEY", "")
+WOMPI_INTEGRITY_KEY = os.getenv("WOMPI_INTEGRITY_KEY", "")
 
 # Servicios válidos (slugs)
 SERVICIOS_VALIDOS = [
@@ -65,7 +65,6 @@ def verify_wompi_signature(f):
     def decorated_function(*args, **kwargs):
         signature = request.headers.get('X-Signature')
         if WOMPI_EVENTS_KEY and signature:
-            # Verificar firma del webhook
             payload = request.get_data()
             expected = hmac.new(WOMPI_EVENTS_KEY.encode(), payload, hashlib.sha256).hexdigest()
             if not hmac.compare_digest(signature, expected):
@@ -110,7 +109,6 @@ Responde siempre en español, de forma cálida y breve (máximo 2-3 párrafos). 
 def index():
     return render_template("index.html")
 
-# ── SERVIR LOGO ESTÁTICAMENTE ──
 @app.route('/logo.jpeg')
 def serve_logo():
     return send_file('logo.jpeg', mimetype='image/jpeg')
@@ -119,7 +117,6 @@ def serve_logo():
 def health():
     return jsonify({"status": "ok", "model": MODEL})
 
-# ── CHATBOT (con sanitización de entrada) ──
 @app.route("/api/chat", methods=["POST"])
 def chat():
     try:
@@ -127,7 +124,6 @@ def chat():
         message = data.get("message", "").strip()
         history = data.get("history", [])
         
-        # Sanitizar mensaje (evitar XSS)
         message = message.replace("<", "&lt;").replace(">", "&gt;")
         
         if not message:
@@ -167,13 +163,11 @@ def chat():
         print(f"Error chat: {e}")
         return jsonify({"success": False, "response": "⚠️ Error. Intenta de nuevo."}), 500
 
-# ── SUBIR IMAGEN (SOLO ADMIN CON CONTRASEÑA) ──
 @app.route("/api/upload/<servicio>", methods=["POST"])
 def upload_image(servicio):
     if servicio not in SERVICIOS_VALIDOS:
         return jsonify({"success": False, "error": "Servicio no válido"}), 400
 
-    # 🔐 VERIFICAR CONTRASEÑA DE ADMIN
     password = request.form.get("password") or request.headers.get("X-Upload-Password")
     if not password or hashlib.sha256(password.encode()).hexdigest() != PASSWORD_HASH:
         return jsonify({"success": False, "error": "Contraseña incorrecta. No autorizado para subir imágenes."}), 401
@@ -185,13 +179,11 @@ def upload_image(servicio):
     if file.filename == "":
         return jsonify({"success": False, "error": "Archivo sin nombre"}), 400
 
-    # Validar tipo de archivo
     allowed = {"jpg", "jpeg", "png", "webp", "gif"}
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
     if ext not in allowed:
         return jsonify({"success": False, "error": "Solo se permiten imágenes (jpg, png, webp, gif)"}), 400
 
-    # Validar tamaño máximo (10MB)
     file.seek(0, os.SEEK_END)
     file_size = file.tell()
     file.seek(0)
@@ -220,7 +212,6 @@ def upload_image(servicio):
         print(f"Error Cloudinary upload: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
-# ── LISTAR IMÁGENES ──
 @app.route("/api/images/<servicio>", methods=["GET"])
 def list_images(servicio):
     if servicio not in SERVICIOS_VALIDOS:
@@ -246,7 +237,6 @@ def list_images(servicio):
         print(f"Error listar imágenes: {e}")
         return jsonify({"success": True, "images": []})
 
-# ── ELIMINAR IMAGEN (SOLO ADMIN CON CONTRASEÑA) ──
 @app.route("/api/delete-image", methods=["POST"])
 def delete_image():
     try:
@@ -254,11 +244,9 @@ def delete_image():
         public_id = data.get("public_id", "")
         password = data.get("password") or request.headers.get("X-Delete-Password")
         
-        # 🔐 VERIFICAR CONTRASEÑA PARA ELIMINAR
         if not password or hashlib.sha256(password.encode()).hexdigest() != PASSWORD_HASH:
             return jsonify({"success": False, "error": "Contraseña incorrecta. No autorizado para eliminar imágenes."}), 401
         
-        # Validar que solo se eliminen imágenes de la carpeta nicolle/
         if not public_id.startswith("nicolle/"):
             return jsonify({"success": False, "error": "No autorizado"}), 403
         
@@ -269,15 +257,11 @@ def delete_image():
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 WOMPI - PASARELA DE PAGO 🟢
+# 🟢 WOMPI - PASARELA DE PAGO (SANDBOX - PRUEBAS) 🟢
 # ============================================================
 
 @app.route("/api/create-payment", methods=["POST"])
 def create_payment():
-    """
-    Crea una transacción en Wompi para procesar el pago.
-    El cliente puede pagar con: Tarjeta, Nequi, Daviplata, PSE
-    """
     if not WOMPI_PRIVATE_KEY:
         return jsonify({"success": False, "error": "WOMPI no está configurado. Contacta al administrador."}), 500
     
@@ -299,7 +283,6 @@ def create_payment():
         if not customer_name:
             return jsonify({"success": False, "error": "Nombre requerido"}), 400
         
-        # Generar referencia única y segura
         reference = f"NICOLLE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(8)}"
         
         payload = {
@@ -308,7 +291,7 @@ def create_payment():
             "reference": reference,
             "customer_data": {
                 "email": customer_email,
-                "name": customer_name[:100]  # Limitar longitud
+                "name": customer_name[:100]
             },
             "payment_method": {
                 "type": "CARD",
@@ -358,13 +341,9 @@ def create_payment():
 
 @app.route("/api/payment-status/<transaction_id>", methods=["GET"])
 def payment_status(transaction_id):
-    """
-    Consulta el estado de una transacción en Wompi
-    """
     if not WOMPI_PRIVATE_KEY:
         return jsonify({"success": False, "error": "WOMPI no está configurado"}), 500
     
-    # Validar formato del transaction_id (seguridad)
     if not transaction_id or len(transaction_id) > 100:
         return jsonify({"success": False, "error": "ID inválido"}), 400
     
@@ -404,9 +383,6 @@ def payment_status(transaction_id):
 @app.route("/api/wompi-webhook", methods=["POST"])
 @verify_wompi_signature
 def wompi_webhook():
-    """
-    Webhook para recibir notificaciones de Wompi cuando un pago cambia de estado
-    """
     try:
         data = request.get_json(force=True)
         event = data.get("event")
@@ -418,9 +394,6 @@ def wompi_webhook():
         
         print(f"Webhook recibido: Evento={event}, ID={transaction_id}, Estado={status}, Ref={reference}")
         
-        # Aquí puedes guardar el estado del pago en una base de datos
-        # Por ahora solo registramos en consola
-        
         return jsonify({"success": True}), 200
     except Exception as e:
         print(f"Error en webhook: {e}")
@@ -428,7 +401,6 @@ def wompi_webhook():
 
 @app.route("/payment-result")
 def payment_result():
-    """Página de resultado del pago (redirección después del pago)"""
     return """
     <!DOCTYPE html>
     <html>
