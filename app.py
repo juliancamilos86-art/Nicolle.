@@ -8,7 +8,7 @@ import requests
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
-from flask import Flask, request, jsonify, render_template, send_file, session
+from flask import Flask, request, jsonify, render_template, send_file, session, redirect, url_for
 from flask_cors import CORS
 from functools import wraps
 from datetime import datetime, timedelta
@@ -111,6 +111,10 @@ Responde siempre en español, de forma cálida y breve (máximo 2-3 párrafos). 
 
 @app.route("/")
 def index():
+    # Limpiar carrito si viene de un pago exitoso
+    if request.args.get('payment') == 'success':
+        # El carrito se limpiará desde el frontend
+        pass
     return render_template("index.html")
 
 @app.route('/logo.jpeg')
@@ -269,21 +273,24 @@ def create_payment():
     try:
         data = request.get_json(force=True)
         amount = data.get("amount", 0)
+        carrito = data.get("carrito", [])
         
         if not isinstance(amount, (int, float)) or amount <= 0:
             return jsonify({"success": False, "error": "Monto inválido"}), 400
         
         # Guardar el carrito en sesión para recuperarlo después del pago
-        carrito = data.get("carrito", [])
-        if carrito:
-            session['pending_order'] = {
-                'carrito': carrito,
-                'total': amount,
-                'fecha': datetime.now().isoformat(),
-                'referencia': f"NICOLLE-{int(time.time())}"
-            }
+        session['pending_order'] = {
+            'carrito': carrito,
+            'total': amount,
+            'fecha': datetime.now().isoformat(),
+            'referencia': f"NICOLLE-{int(time.time())}"
+        }
         
-        payment_url = f"{WOMPI_PAYMENT_LINK}?amount={int(amount)}"
+        # URL de tu sitio (actualizar con tu dominio real)
+        TU_SITIO_URL = "https://nicolle-saenz.onrender.com"
+        
+        # Crear URL de pago con return_url
+        payment_url = f"{WOMPI_PAYMENT_LINK}?amount={int(amount)}&return_url={TU_SITIO_URL}/payment-result"
         
         return jsonify({
             "success": True,
@@ -306,9 +313,17 @@ def confirmar_pago():
         pending_order = session.pop('pending_order', None)
         
         if pending_order:
+            # Contar órdenes existentes
+            if os.path.exists(ORDENES_FILE):
+                with open(ORDENES_FILE, 'r') as f:
+                    ordenes_existentes = json.load(f)
+                nuevo_id = len(ordenes_existentes) + 1
+            else:
+                nuevo_id = 1
+            
             # Guardar la orden permanentemente
             orden = {
-                "id": len(ordenes) + 1 if os.path.exists(ORDENES_FILE) else 1,
+                "id": nuevo_id,
                 "referencia": pending_order['referencia'],
                 "fecha": pending_order['fecha'],
                 "total": pending_order['total'],
@@ -367,15 +382,22 @@ def payment_result():
             }
         </style>
         <script>
-            // Al cargar la página, notificar que el pago fue exitoso
+            // Notificar al servidor que el pago fue exitoso
             fetch('/api/confirmar-pago', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({referencia: window.location.search})
+            }).then(() => {
+                // Limpiar el carrito en localStorage
+                localStorage.removeItem('carrito_nicolle');
+                // Mostrar mensaje de éxito
+                console.log('Carrito limpiado y orden guardada');
             }).catch(e => console.log('Error:', e));
             
-            // Limpiar el carrito en localStorage
-            localStorage.removeItem('carrito_nicolle');
+            // Redirigir a la tienda después de 5 segundos
+            setTimeout(function() {
+                window.location.href = '/?payment=success';
+            }, 5000);
         </script>
     </head>
     <body>
@@ -384,7 +406,8 @@ def payment_result():
             <p>Has adquirido una pieza única, <strong>hecha a mano con amor</strong>.</p>
             <p>Nicolle se pondrá en contacto contigo para confirmar los detalles de tu pedido.</p>
             <p>💛 <strong>Tejidos con alma, hechos a mano</strong> 💛</p>
-            <a href="/" class="btn">← Seguir explorando</a>
+            <p style="margin-top: 1rem; font-size: 0.8rem;">Serás redirigido en 5 segundos...</p>
+            <a href="/" class="btn">← Volver ahora</a>
         </div>
     </body>
     </html>
