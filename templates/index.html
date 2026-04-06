@@ -313,7 +313,7 @@ function agregarAlCarrito(nombre,precio,url){
 }
 
 // ============================================================
-// PAGO CON WOMPI
+// PAGO CON WOMPI - DIRECTO SIN PEDIR DATOS
 // ============================================================
 async function procesarPago(){
   if(!carrito.length){
@@ -321,16 +321,13 @@ async function procesarPago(){
     return;
   }
   const total=carrito.reduce((s,i)=>s+(i.precio*i.cantidad),0);
-  const email=prompt('📧 Correo electrónico:');
-  if(!email || !email.includes('@')) return showToast('❌ Correo inválido');
-  const nombre=prompt('👤 Nombre completo:');
-  if(!nombre) return;
-  showToast('💳 Procesando pago...');
+  
+  showToast('💳 Redirigiendo a la pasarela de pagos...');
   try{
     const res=await fetch('/api/create-payment',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({amount:total,currency:'COP',customer_email:email,customer_name:nombre})
+      body:JSON.stringify({amount:total})
     });
     const data=await res.json();
     if(data.success && data.payment_url){
@@ -457,7 +454,7 @@ function buildCards(){
 }
 
 // ============================================================
-// CHATBOT
+// CHATBOT MEJORADO - VERSIÓN QUE VENDE
 // ============================================================
 let chatHistory=[],chatOpen=false;
 
@@ -492,7 +489,28 @@ function toggleChat(){
 function clearChat(){
   document.getElementById('chat-msgs').innerHTML='<div id="chat-typing"><span></span><span></span><span></span></div>';
   chatHistory=[];
-  addMsg('✨ Hola, soy el asistente de **Nicolle Sáenz**. ¿En qué puedo ayudarte? 🌿','bot');
+  sendWelcome();
+}
+
+function sendWelcome(){
+  const hora=new Date().getHours();
+  const saludo=hora<12?'¡Buenos días':hora<19?'¡Buenas tardes':'¡Buenas noches';
+  const mensaje=`${saludo}! 😊
+
+✨ Me alegra verte por aquí.
+
+Soy el asistente de **Nicolle Sáenz** 💛
+Cada pieza está tejida a mano con intención, detalle y mucho amor.
+
+**¿Buscas una creación especial o algo personalizado?**
+
+Puedo ayudarte a:
+🪬 Ver productos disponibles
+🎨 Crear algo único para ti
+💳 Realizar tu compra de forma segura
+
+¿En qué te gustaría empezar? 🌿`;
+  addMsg(mensaje,'bot');
 }
 
 async function sendMsg(){
@@ -502,13 +520,18 @@ async function sendMsg(){
   input.value='';
   showTyping(true);
   try{
-    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:chatHistory.slice(-10)})});
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text,history:chatHistory.slice(-10)})
+    });
     const data=await res.json();
     showTyping(false);
-    addMsg(data.response||'🌿 Contacta a Nicolle por WhatsApp: **301 596 7607**','bot');
+    const respuesta=data.response||'💛 ¿Necesitas ayuda con tu compra? Escríbeme por WhatsApp al **301 596 7607** y te ayudo personalmente.';
+    addMsg(respuesta,'bot');
   }catch(err){
     showTyping(false);
-    addMsg('⚠️ Error de conexión. Contacta a Nicolle por WhatsApp.','bot');
+    addMsg('⚠️ Error de conexión. Contacta a Nicolle por WhatsApp: **301 596 7607**','bot');
   }
 }
 
@@ -553,7 +576,7 @@ if(saved){
   }catch(e){}
 }
 buildCards();
-addMsg('✨ Hola, soy el asistente de **Nicolle Sáenz**. ¿En qué puedo ayudarte? 🌿','bot');
+sendWelcome();
 </script>
 </body>
 </html>
