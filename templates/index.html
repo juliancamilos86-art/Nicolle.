@@ -29,7 +29,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500&display=swap" rel="stylesheet"/>
-<!-- JSON-LD STRUCTURED DATA -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -53,24 +52,7 @@
       "priceRange": "$$",
       "sameAs": ["https://www.instagram.com/nic0llesaenz/"],
       "paymentAccepted": "Nequi, Daviplata, Tarjeta débito, Tarjeta crédito",
-      "areaServed": "Colombia",
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Creaciones Artesanales",
-        "itemListElement": [
-          {"@type":"Offer","itemOffered":{"@type":"Product","name":"Manillas y Pulseras en Macramé","description":"Manillas tejidas a mano en macramé, mostacilla y crochet"}},
-          {"@type":"Offer","itemOffered":{"@type":"Product","name":"Collares con Piedras Preciosas","description":"Collares artesanales con cuarzos, oro y piedras preciosas"}},
-          {"@type":"Offer","itemOffered":{"@type":"Product","name":"Mochilas Tejidas","description":"Mochilas artesanales tejidas a mano en crochet"}}
-        ]
-      }
-    },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {"@type":"ListItem","position":1,"name":"Inicio","item":"https://nicolle-saenz.onrender.com/"},
-        {"@type":"ListItem","position":2,"name":"Creaciones","item":"https://nicolle-saenz.onrender.com/#servicios"},
-        {"@type":"ListItem","position":3,"name":"Contacto","item":"https://nicolle-saenz.onrender.com/#contacto"}
-      ]
+      "areaServed": "Colombia"
     }
   ]
 }
@@ -107,9 +89,9 @@ body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--azul);color
 #lightbox-caption{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:'Raleway',sans-serif;font-size:.78rem;color:var(--oro-suave);background:rgba(0,0,0,.55);padding:.4rem 1.2rem;border-radius:30px;letter-spacing:.1em;text-transform:uppercase}
 
 /* ═══════════════════════════════════
-   GEOMETRÍA SAGRADA – FONDO GLOBAL
+   FONDO GLOBAL SUTIL
 ═══════════════════════════════════ */
-#sacred-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.055}
+#sacred-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.04}
 #sacred-bg svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
 
 /* ═══════════════════════════════════
@@ -158,18 +140,24 @@ body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--azul);color
 .btn-checkout{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff;box-shadow:0 4px 20px rgba(46,204,113,.3)}
 
 /* ═══════════════════════════════════
-   CHAT – SOL (original conservado + mejorado)
+   CHAT – SOL LIMPIO (sin geometría de fondo)
 ═══════════════════════════════════ */
 #chat-container{position:fixed;bottom:105px;right:28px;z-index:8000;font-family:'Raleway',sans-serif}
 #chat-sun{position:relative;width:68px;height:68px;cursor:none;animation:sunFloat 5s ease-in-out infinite;filter:drop-shadow(0 8px 22px rgba(201,162,39,.6));transition:transform .3s}
 #chat-sun:hover{transform:scale(1.12) rotate(15deg)}
 @keyframes sunFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.sun-rays-svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;animation:raysRot 30s linear infinite}
+
+/* Rayos del sol girando */
+.sun-rays-svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;animation:raysRot 20s linear infinite}
 @keyframes raysRot{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-/* Geometría sagrada adicional en el sol */
-.sun-geo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;animation:raysRot 45s linear infinite reverse;opacity:.45}
+
+/* Núcleo del sol */
 .sun-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:radial-gradient(circle at 30% 30%,var(--oro-suave),var(--oro) 45%,var(--bronce));border-radius:50%;box-shadow:inset 0 0 16px rgba(255,255,255,.65),0 0 36px rgba(201,162,39,.8),0 0 60px rgba(201,162,39,.25);z-index:2}
-.sun-emoji{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:21px;z-index:3;text-shadow:0 0 12px rgba(201,162,39,.9)}
+
+/* Espiral animada dentro del sol */
+.sun-spiral{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;z-index:3;animation:spiralSpin 8s linear infinite}
+@keyframes spiralSpin{from{transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{transform:translate(-50%,-50%) rotate(180deg) scale(1.1)}to{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+
 .sun-tip{position:absolute;bottom:76px;right:0;background:rgba(4,13,30,.96);border:1px solid rgba(201,162,39,.35);color:var(--oro-suave);font-size:.66rem;letter-spacing:.08em;padding:.45rem .9rem;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
 #chat-sun:hover .sun-tip{opacity:1}
 
@@ -232,11 +220,9 @@ nav::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;b
    HERO
 ═══════════════════════════════════ */
 #hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8rem 1.5rem 6rem;position:relative;overflow:hidden}
-/* fondo mandala */
 #hero-mandala{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(900px,130vw);height:min(900px,130vw);pointer-events:none;z-index:0;opacity:.06;animation:heroMandalaSpin 120s linear infinite}
 @keyframes heroMandalaSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 #hero::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 78% 58% at 50% 44%,rgba(201,162,39,.11) 0%,transparent 68%),radial-gradient(ellipse 100% 42% at 50% 100%,rgba(7,21,40,1) 0%,transparent 52%)}
-/* partículas estrellas */
 .star{position:absolute;border-radius:50%;background:var(--oro);animation:starTwinkle var(--dur,3s) ease-in-out infinite var(--del,0s);opacity:0}
 @keyframes starTwinkle{0%,100%{opacity:0;transform:scale(0.8)}50%{opacity:.65;transform:scale(1)}}
 .hero-tag{font-family:'Raleway',sans-serif;font-weight:300;font-size:.68rem;letter-spacing:.44em;text-transform:uppercase;color:var(--oro-claro);margin-bottom:1.4rem;position:relative;z-index:1;animation:fadeUp .9s ease both;display:flex;align-items:center;gap:.8rem}
@@ -245,11 +231,9 @@ nav::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;b
 .hero-nombre{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,6.5vw,5rem);color:var(--blanco);line-height:1.08;letter-spacing:.04em;position:relative;z-index:1;animation:fadeUp .9s .12s ease both}
 .hero-nombre span{color:var(--oro);display:block}
 .hero-sub{font-style:italic;font-weight:300;font-size:clamp(.92rem,2.2vw,1.25rem);color:var(--oro-suave);letter-spacing:.08em;margin-top:1rem;margin-bottom:.5rem;position:relative;z-index:1;animation:fadeUp .9s .25s ease both}
-/* Flor de la Vida centrada */
 .hero-flor{display:flex;justify-content:center;margin:1.8rem auto;position:relative;z-index:1;animation:fadeUp .9s .35s ease both}
 .hero-cta{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;position:relative;z-index:1;animation:fadeUp .9s .48s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-/* Contador stats */
 .hero-stats{display:flex;gap:3rem;margin-top:3rem;justify-content:center;position:relative;z-index:1;animation:fadeUp .9s .6s ease both}
 .stat-item{text-align:center}
 .stat-num{font-family:'Cinzel Decorative',serif;font-size:1.6rem;color:var(--oro);line-height:1}
@@ -267,15 +251,13 @@ nav::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;b
    SECTIONS COMÚN
 ═══════════════════════════════════ */
 section{position:relative;z-index:1;padding:6rem 1.5rem}
-.container{max-width:1100px;margin:0 auto}
+.container{max-width:1200px;margin:0 auto}
 .sec-label{font-family:'Raleway',sans-serif;font-weight:300;font-size:.65rem;letter-spacing:.44em;text-transform:uppercase;color:var(--oro);margin-bottom:.6rem;display:flex;align-items:center;gap:.8rem}
 .sec-label::before{content:'';width:24px;height:1px;background:var(--oro);flex-shrink:0}
 .sec-titulo{font-family:'Cinzel Decorative',serif;font-size:clamp(1.3rem,3.8vw,2.4rem);color:var(--blanco);line-height:1.2;margin-bottom:1.4rem}
 .sec-titulo span{color:var(--oro)}
 .sec-texto{font-size:1.05rem;line-height:2.05;font-weight:300;color:var(--crema);opacity:.88;max-width:680px}
 .sec-texto em{color:var(--oro-suave);font-style:italic}
-
-/* ondulador separador */
 .wave-sep{overflow:hidden;height:50px;position:relative;z-index:1}
 .wave-sep svg{width:100%;height:100%}
 
@@ -286,7 +268,6 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4.5rem;align-items:center}
 .cita{font-size:clamp(1.05rem,2.5vw,1.5rem);font-style:italic;font-weight:300;color:var(--oro-suave);line-height:1.78;border-left:2px solid var(--oro);padding-left:1.6rem;margin:2.2rem 0;position:relative}
 .cita::before{content:'\201C';position:absolute;top:-.5rem;left:.8rem;font-size:4rem;color:var(--oro);opacity:.12;font-family:Georgia,serif;line-height:1}
-/* imagen con marco de geometría sagrada */
 .sobre-img-wrap{position:relative;display:flex;justify-content:center}
 .sobre-geo-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:raysRot 60s linear infinite;pointer-events:none;z-index:0;opacity:.18}
 .logo-ancestral{width:100%;max-width:320px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,.35),0 0 0 1px rgba(201,162,39,.18);transition:transform .3s,box-shadow .3s;position:relative;z-index:1}
@@ -296,57 +277,50 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .tag:hover{background:rgba(201,162,39,.16);border-color:rgba(201,162,39,.4)}
 
 /* ═══════════════════════════════════
-   CREACIONES / SERVICIOS
+   CREACIONES / SERVICIOS - CARDS MÁS GRANDES
 ═══════════════════════════════════ */
 #servicios{background:var(--azul-mid);position:relative;overflow:hidden}
-/* geometría de fondo en servicios */
 #servicios::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='1' fill='%23c9a227' fill-opacity='0.06'/%3E%3C/svg%3E");z-index:0}
 .srv-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;position:relative;z-index:1}
 .filter-row{display:flex;gap:.4rem;flex-wrap:wrap}
 .filter-btn{padding:.35rem 1rem;border:1px solid rgba(201,162,39,.2);border-radius:20px;background:none;cursor:pointer;font-size:.68rem;color:var(--crema);opacity:.65;font-family:'Raleway',sans-serif;transition:all .2s;letter-spacing:.06em}
 .filter-btn:hover,.filter-btn.active{background:rgba(201,162,39,.12);border-color:var(--oro);color:var(--oro-claro);opacity:1}
-.grid-srv{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.8rem;margin-top:0;position:relative;z-index:1}
-/* CARD */
-.card{background:rgba(10,24,48,.85);border:1px solid rgba(201,162,39,.18);border-radius:18px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s;display:flex;flex-direction:column;backdrop-filter:blur(6px);position:relative}
+
+/* GRID MÁS ANCHO - CARDS GRANDES */
+.grid-srv{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:2.2rem;margin-top:0;position:relative;z-index:1}
+
+/* CARD - MÁS GRANDE */
+.card{background:rgba(10,24,48,.85);border:1px solid rgba(201,162,39,.18);border-radius:22px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s;display:flex;flex-direction:column;backdrop-filter:blur(6px);position:relative}
 .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--oro),transparent);transform:scaleX(0);transition:transform .45s;z-index:1}
-.card:hover{transform:translateY(-7px);border-color:rgba(201,162,39,.5);box-shadow:0 24px 50px rgba(0,0,0,.55),0 0 40px rgba(201,162,39,.06)}
+.card:hover{transform:translateY(-8px);border-color:rgba(201,162,39,.5);box-shadow:0 28px 60px rgba(0,0,0,.6),0 0 50px rgba(201,162,39,.07)}
 .card:hover::before{transform:scaleX(1)}
-.card-head{padding:1.4rem 1.4rem .5rem;position:relative}
-.card-i{font-size:2.2rem;margin-bottom:.8rem;display:block;filter:drop-shadow(0 4px 12px rgba(201,162,39,.4))}
-.card-t{font-family:'Cinzel Decorative',serif;font-size:.93rem;color:var(--oro-claro);margin-bottom:.4rem;letter-spacing:.02em}
-.card-d{font-size:.82rem;line-height:1.65;color:var(--crema);opacity:.75}
-.card-price{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.7rem;color:var(--oro);font-family:'Raleway',sans-serif;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.15);padding:.25rem .7rem;border-radius:12px;letter-spacing:.05em}
-/* galería 3×3 */
-.card-gallery{padding:0 .9rem .4rem}
-.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px}
-.gallery-img-wrap{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(201,162,39,.12);cursor:pointer}
+.card-head{padding:1.8rem 1.8rem .8rem;position:relative}
+.card-i{font-size:2.8rem;margin-bottom:1rem;display:block;filter:drop-shadow(0 4px 12px rgba(201,162,39,.4))}
+.card-t{font-family:'Cinzel Decorative',serif;font-size:1.1rem;color:var(--oro-claro);margin-bottom:.5rem;letter-spacing:.02em}
+.card-d{font-size:.92rem;line-height:1.72;color:var(--crema);opacity:.78}
+.card-price{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.78rem;color:var(--oro);font-family:'Raleway',sans-serif;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.15);padding:.3rem .9rem;border-radius:12px;letter-spacing:.05em}
+
+/* GALERÍA 3×3 MÁS GRANDE */
+.card-gallery{padding:0 1.2rem .6rem}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}
+.gallery-img-wrap{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(201,162,39,.12);cursor:pointer}
 .gallery-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .gallery-img-wrap:hover img{transform:scale(1.1)}
-.gallery-img-wrap .del-btn{position:absolute;top:3px;right:3px;background:rgba(220,30,30,.9);border:none;border-radius:50%;width:20px;height:20px;color:#fff;font-size:.6rem;display:none;align-items:center;justify-content:center;cursor:pointer}
+.gallery-img-wrap .del-btn{position:absolute;top:4px;right:4px;background:rgba(220,30,30,.9);border:none;border-radius:50%;width:22px;height:22px;color:#fff;font-size:.65rem;display:none;align-items:center;justify-content:center;cursor:pointer}
 .gallery-img-wrap:hover .del-btn{display:flex}
-.producto-overlay{position:absolute;bottom:0;left:0;right:0;padding:.35rem .4rem;background:linear-gradient(transparent,rgba(4,13,30,.9));font-size:.58rem;text-align:center;color:var(--oro-suave);font-family:'Raleway',sans-serif;cursor:pointer;transition:background .2s}
+.producto-overlay{position:absolute;bottom:0;left:0;right:0;padding:.4rem .5rem;background:linear-gradient(transparent,rgba(4,13,30,.9));font-size:.65rem;text-align:center;color:var(--oro-suave);font-family:'Raleway',sans-serif;cursor:pointer;transition:background .2s}
 .producto-overlay:hover{background:linear-gradient(transparent,rgba(201,162,39,.35))}
-.gallery-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.4rem;opacity:.5}
-/* upload */
-.card-upload{padding:.5rem 1rem .9rem;display:flex;justify-content:center;align-items:center;gap:.6rem}
-.upload-zone{border:2px dashed rgba(201,162,39,.28);border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;background:rgba(0,0,0,.18);position:relative}
+.gallery-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+
+/* UPLOAD MÁS GRANDE */
+.card-upload{padding:.7rem 1.2rem 1.2rem;display:flex;justify-content:center;align-items:center;gap:.8rem}
+.upload-zone{border:2px dashed rgba(201,162,39,.28);border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;background:rgba(0,0,0,.18);position:relative}
 .upload-zone:hover,.upload-zone.drag-over{border-color:var(--oro);background:rgba(201,162,39,.12);transform:scale(1.06)}
 .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;border-radius:50%}
-.upload-icon{font-size:1.4rem}
-.upload-msg{font-family:'Raleway',sans-serif;font-size:.58rem;margin-top:3px;display:none;color:#4ade80;letter-spacing:.04em}
+.upload-icon{font-size:1.6rem}
+.upload-msg{font-family:'Raleway',sans-serif;font-size:.62rem;margin-top:3px;display:none;color:#4ade80;letter-spacing:.04em}
 .upload-msg.show{display:block}
 .upload-msg.err{color:#f87171}
-
-/* ═══════════════════════════════════
-   MANIFIESTO BANNER
-═══════════════════════════════════ */
-#manifiesto{background:var(--azul);padding:0;position:relative;overflow:hidden}
-.manif-inner{display:grid;grid-template-columns:1fr 480px;min-height:320px;align-items:stretch}
-.manif-text{padding:4.5rem 3.5rem;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
-.manif-geo{background:linear-gradient(135deg,rgba(201,162,39,.08),rgba(201,162,39,.02));border-left:1px solid rgba(201,162,39,.12);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.manif-geo-svg{animation:raysRot 80s linear infinite;opacity:.18}
-.manif-frase{font-family:'Cinzel Decorative',serif;font-size:clamp(1rem,2.5vw,1.55rem);color:var(--oro);line-height:1.55;margin:1.4rem 0}
-.manif-p{font-size:1rem;line-height:2.05;font-weight:300;color:var(--crema);opacity:.85}
 
 /* ═══════════════════════════════════
    TESTIMONIOS
@@ -361,24 +335,36 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .testimonio-autor{color:var(--oro-claro);font-weight:400;font-size:.76rem;font-family:'Raleway',sans-serif;letter-spacing:.08em}
 
 /* ═══════════════════════════════════
-   INSTAGRAM
+   INSTAGRAM - CARDS MEJORADAS
 ═══════════════════════════════════ */
 #instagram{background:var(--azul);text-align:center}
-.instagram-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.6rem;margin-top:2.2rem;text-align:left}
-.instagram-card{background:rgba(10,24,48,.75);border:1px solid rgba(201,162,39,.16);border-radius:20px;overflow:hidden;transition:transform .35s,box-shadow .35s,border-color .35s}
-.instagram-card:hover{transform:translateY(-8px);border-color:rgba(201,162,39,.45);box-shadow:0 24px 40px rgba(0,0,0,.45)}
-.instagram-image{position:relative;overflow:hidden;aspect-ratio:1}
-.instagram-image img{width:100%;height:100%;object-fit:cover;transition:transform .55s}
-.instagram-card:hover .instagram-image img{transform:scale(1.08)}
-.instagram-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(4,13,30,.75));padding:1rem;display:flex;gap:1.1rem;color:#fff;font-size:.78rem;opacity:0;transition:opacity .3s;font-family:'Raleway',sans-serif}
+.instagram-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.8rem;margin-top:2.2rem;text-align:left}
+
+/* Card con shimmer de carga */
+.instagram-card{background:rgba(10,24,48,.85);border:1px solid rgba(201,162,39,.18);border-radius:22px;overflow:hidden;transition:transform .35s,box-shadow .35s,border-color .35s;position:relative}
+.instagram-card:hover{transform:translateY(-8px);border-color:rgba(201,162,39,.5);box-shadow:0 28px 50px rgba(0,0,0,.55),0 0 40px rgba(201,162,39,.07)}
+
+/* Esqueleto de carga */
+.ig-skeleton{animation:shimmer 1.8s infinite linear;background:linear-gradient(90deg,rgba(201,162,39,.04) 25%,rgba(201,162,39,.12) 50%,rgba(201,162,39,.04) 75%);background-size:200% 100%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.instagram-image{position:relative;overflow:hidden;aspect-ratio:1;background:rgba(7,21,40,.9)}
+.instagram-image img{width:100%;height:100%;object-fit:cover;transition:transform .55s;display:block}
+.instagram-card:hover .instagram-image img{transform:scale(1.07)}
+.instagram-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(4,13,30,.85));display:flex;align-items:flex-end;padding:1rem;gap:1.2rem;color:#fff;font-size:.82rem;opacity:0;transition:opacity .3s;font-family:'Raleway',sans-serif}
 .instagram-card:hover .instagram-overlay{opacity:1}
-.instagram-info{padding:1rem 1rem .8rem}
-.instagram-caption{font-size:.82rem;line-height:1.55;color:var(--crema);margin-bottom:.5rem;font-style:italic}
-.instagram-hashtags{font-size:.68rem;color:var(--oro-suave);opacity:.65;margin-bottom:.4rem;font-family:'Raleway',sans-serif}
-.instagram-date{font-size:.62rem;color:var(--oro);font-family:'Raleway',sans-serif;margin-bottom:.6rem;letter-spacing:.04em}
-.instagram-view{display:inline-block;font-size:.68rem;color:var(--oro-claro);text-decoration:none;font-family:'Raleway',sans-serif;transition:color .2s;letter-spacing:.05em}
-.instagram-view:hover{color:var(--oro)}
-.instagram-link{display:inline-flex;align-items:center;gap:.8rem;margin-top:2.2rem;padding:.85rem 2.2rem;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;border-radius:40px;text-decoration:none;font-family:'Raleway',sans-serif;font-weight:500;font-size:.78rem;transition:transform .2s,box-shadow .2s}
+
+.instagram-info{padding:1.1rem 1.2rem 1rem}
+.instagram-caption{font-size:.86rem;line-height:1.6;color:var(--crema);margin-bottom:.5rem;font-style:italic}
+.instagram-hashtags{font-size:.7rem;color:var(--oro-suave);opacity:.65;margin-bottom:.45rem;font-family:'Raleway',sans-serif}
+.instagram-date{font-size:.65rem;color:var(--oro);font-family:'Raleway',sans-serif;margin-bottom:.7rem;letter-spacing:.04em}
+.instagram-view{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--oro-claro);text-decoration:none;font-family:'Raleway',sans-serif;transition:color .2s,gap .2s;letter-spacing:.05em;border:1px solid rgba(201,162,39,.2);padding:.3rem .8rem;border-radius:20px}
+.instagram-view:hover{color:var(--oro);border-color:var(--oro);gap:.6rem}
+
+/* Badge de error de imagen */
+.ig-img-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:rgba(4,13,30,.95);color:var(--oro-suave);font-family:'Raleway',sans-serif;font-size:.72rem;text-align:center;padding:1rem}
+
+.instagram-link{display:inline-flex;align-items:center;gap:.8rem;margin-top:2.2rem;padding:.85rem 2.4rem;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;border-radius:40px;text-decoration:none;font-family:'Raleway',sans-serif;font-weight:500;font-size:.78rem;transition:transform .2s,box-shadow .2s}
 .instagram-link:hover{transform:scale(1.05);box-shadow:0 8px 30px rgba(253,29,29,.3)}
 
 /* ═══════════════════════════════════
@@ -404,6 +390,7 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .btn-wa-c:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(37,211,102,.4)}
 .btn-ig{display:inline-flex;align-items:center;gap:.8rem;padding:.85rem 2.2rem;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;border-radius:40px;text-decoration:none;font-family:'Raleway',sans-serif;font-size:.76rem;font-weight:500;transition:transform .2s}
 .btn-ig:hover{transform:translateY(-2px)}
+
 /* ═══════════════════════════════════
    FOOTER
 ═══════════════════════════════════ */
@@ -422,9 +409,7 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
    RESPONSIVE
 ═══════════════════════════════════ */
 @media(max-width:960px){
-  .manif-inner{grid-template-columns:1fr}
-  .manif-geo{display:none}
-  .manif-text{padding:3.5rem 2rem}
+  .grid-srv{grid-template-columns:1fr}
 }
 @media(max-width:720px){
   .grid2{grid-template-columns:1fr}
@@ -432,34 +417,30 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   .nav-links{gap:.9rem}
   .nav-links a{font-size:.6rem}
   section{padding:4rem 1rem}
-  .grid-srv{grid-template-columns:1fr}
   .cart-panel{width:100%;max-width:100%}
   .instagram-grid{grid-template-columns:1fr}
   .testimonios-grid{grid-template-columns:1fr}
   .hero-stats{gap:1.5rem}
   #chat-window{width:calc(100vw - 48px)}
+  .grid-srv{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<!-- FONDO GEOMETRÍA SAGRADA GLOBAL -->
+<!-- FONDO GLOBAL SUTIL -->
 <div id="sacred-bg" aria-hidden="true">
   <svg width="1400" height="1400" viewBox="0 0 1400 1400" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Flor de la vida simplificada -->
     <g stroke="#c9a227" stroke-width="0.7" opacity="0.9">
       <circle cx="700" cy="700" r="700"/>
       <circle cx="700" cy="700" r="466"/>
       <circle cx="700" cy="700" r="233"/>
-      <!-- Pétalos de metatrón -->
       <circle cx="700" cy="467" r="233"/>
       <circle cx="700" cy="933" r="233"/>
       <circle cx="502" cy="583" r="233"/>
       <circle cx="898" cy="583" r="233"/>
       <circle cx="502" cy="817" r="233"/>
       <circle cx="898" cy="817" r="233"/>
-      <!-- Estrella de 12 puntas -->
-      <polygon points="700,100 750,300 950,200 800,380 1000,450 790,550 900,750 700,680 500,750 610,550 400,450 600,380 450,200 650,300" stroke="#c9a227" stroke-width="0.5" fill="none"/>
     </g>
   </svg>
 </div>
@@ -494,10 +475,10 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <span id="cartCount">0</span>
 </div>
 
-<!-- CHAT SOL (original intacto + mejoras) -->
+<!-- ═══ CHAT – SOL LIMPIO (solo rayos + núcleo + espiral) ═══ -->
 <div id="chat-container">
   <div id="chat-sun" role="button" aria-label="Abrir chat" tabindex="0">
-    <!-- Rayos originales -->
+    <!-- Solo rayos del sol, sin geometría extra -->
     <svg class="sun-rays-svg" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="34" cy="34" r="20" stroke="#c9a227" stroke-width="1.3" opacity=".55"/>
       <circle cx="34" cy="34" r="12" stroke="#c9a227" stroke-width=".9" opacity=".4"/>
@@ -510,19 +491,13 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
       <line x1="57" y1="11" x2="48" y2="20" stroke="#c9a227" stroke-width="2"/>
       <line x1="20" y1="48" x2="11" y2="57" stroke="#c9a227" stroke-width="2"/>
     </svg>
-    <!-- Anillo geométrico adicional (Metatrón) -->
-    <svg class="sun-geo" viewBox="0 0 68 68" fill="none">
-      <circle cx="34" cy="34" r="30" stroke="#c9a227" stroke-width=".6"/>
-      <circle cx="34" cy="34" r="20" stroke="#c9a227" stroke-width=".5"/>
-      <circle cx="34" cy="14" r="10" stroke="#c9a227" stroke-width=".4"/>
-      <circle cx="34" cy="54" r="10" stroke="#c9a227" stroke-width=".4"/>
-      <circle cx="17" cy="24" r="10" stroke="#c9a227" stroke-width=".4"/>
-      <circle cx="51" cy="24" r="10" stroke="#c9a227" stroke-width=".4"/>
-      <circle cx="17" cy="44" r="10" stroke="#c9a227" stroke-width=".4"/>
-      <circle cx="51" cy="44" r="10" stroke="#c9a227" stroke-width=".4"/>
-    </svg>
+    <!-- Núcleo dorado -->
     <div class="sun-core"></div>
-    <div class="sun-emoji">🌀</div>
+    <!-- Espiral animada SVG dentro del sol -->
+    <svg class="sun-spiral" viewBox="0 0 30 30" fill="none">
+      <path d="M15 15 C15 15, 15 8, 20 8 C25 8, 25 15, 20 15 C17 15, 15 12, 15 10 C15 8, 17 6, 20 6" stroke="#040d1e" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+      <path d="M15 15 C12 15, 6 15, 6 10 C6 5, 11 4, 15 7" stroke="#040d1e" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+    </svg>
     <div class="sun-tip">Asistente de Nicolle ✨</div>
   </div>
   <div id="chat-window">
@@ -565,39 +540,28 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
 
 <!-- HERO -->
 <section id="hero">
-  <!-- Mandala de fondo -->
   <svg id="hero-mandala" viewBox="0 0 900 900" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <g stroke="#c9a227">
-      <!-- Círculos concéntricos -->
       <circle cx="450" cy="450" r="430" stroke-width=".8"/>
       <circle cx="450" cy="450" r="360" stroke-width=".6"/>
       <circle cx="450" cy="450" r="290" stroke-width=".8"/>
       <circle cx="450" cy="450" r="220" stroke-width=".6"/>
       <circle cx="450" cy="450" r="150" stroke-width=".8"/>
       <circle cx="450" cy="450" r="80" stroke-width=".6"/>
-      <!-- Flor de la vida (7 círculos) -->
       <circle cx="450" cy="380" r="70" stroke-width=".5"/>
       <circle cx="450" cy="520" r="70" stroke-width=".5"/>
       <circle cx="389" cy="415" r="70" stroke-width=".5"/>
       <circle cx="511" cy="415" r="70" stroke-width=".5"/>
       <circle cx="389" cy="485" r="70" stroke-width=".5"/>
       <circle cx="511" cy="485" r="70" stroke-width=".5"/>
-      <!-- Estrella de 6 puntas interna -->
       <polygon points="450,340 490,410 450,480 410,410" stroke-width=".6" fill="none"/>
-      <!-- Estrella de 12 puntas externa -->
       <polygon points="450,160 480,280 590,210 540,320 660,290 580,390 680,450 570,490 650,590 540,560 560,680 460,620 450,740 440,620 340,680 360,560 250,590 330,490 220,450 320,390 240,290 360,320 310,210 420,280" stroke-width=".5" fill="none"/>
-      <!-- Pétalos radiales -->
       <line x1="450" y1="20" x2="450" y2="880" stroke-width=".3"/>
       <line x1="20" y1="450" x2="880" y2="450" stroke-width=".3"/>
       <line x1="100" y1="100" x2="800" y2="800" stroke-width=".3"/>
       <line x1="800" y1="100" x2="100" y2="800" stroke-width=".3"/>
-      <line x1="270" y1="20" x2="630" y2="880" stroke-width=".2"/>
-      <line x1="630" y1="20" x2="270" y2="880" stroke-width=".2"/>
-      <line x1="20" y1="270" x2="880" y2="630" stroke-width=".2"/>
-      <line x1="20" y1="630" x2="880" y2="270" stroke-width=".2"/>
     </g>
   </svg>
-  <!-- Estrellas partículas -->
   <script>
     (function(){
       const hero=document.getElementById('hero');
@@ -612,7 +576,6 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <span class="hero-tag">Madrid, Cundinamarca · Colombia</span>
   <h1 class="hero-nombre">Nicolle Sáenz<span>Tejidos con Alma</span></h1>
   <p class="hero-sub">Macramé · Crochet · Mostacilla · Piedras Preciosas</p>
-  <!-- Flor de la vida SVG decorativa -->
   <div class="hero-flor">
     <svg width="72" height="72" viewBox="0 0 72 72" fill="none" opacity=".55">
       <circle cx="36" cy="36" r="35" stroke="#c9a227" stroke-width="1"/>
@@ -637,8 +600,7 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   </div>
 </section>
 
-<!-- SEPARADOR -->
-<div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q100 5 200 25 Q300 45 400 25 Q500 5 600 25 Q700 45 800 25 Q900 5 1000 25 Q1100 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".22"/><path d="M0 32 Q100 12 200 32 Q300 52 400 32 Q500 12 600 32 Q700 52 800 32 Q900 12 1000 32 Q1100 52 1200 32" fill="none" stroke="#c9a227" stroke-width=".4" opacity=".1"/></svg></div>
+<div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q100 5 200 25 Q300 45 400 25 Q500 5 600 25 Q700 45 800 25 Q900 5 1000 25 Q1100 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".22"/></svg></div>
 
 <!-- SOBRE -->
 <section id="sobre">
@@ -659,19 +621,12 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
         </div>
       </div>
       <div class="reveal sobre-img-wrap" style="transition-delay:.15s">
-        <!-- anillo de geometría sagrada alrededor de la imagen -->
         <svg class="sobre-geo-ring" width="420" height="420" viewBox="0 0 420 420" fill="none">
           <circle cx="210" cy="210" r="204" stroke="#c9a227" stroke-width=".7"/>
           <circle cx="210" cy="210" r="160" stroke="#c9a227" stroke-width=".5"/>
           <circle cx="210" cy="210" r="110" stroke="#c9a227" stroke-width=".7"/>
           <polygon points="210,60 340,285 80,285" stroke="#c9a227" stroke-width=".5" fill="none"/>
           <polygon points="210,360 80,135 340,135" stroke="#c9a227" stroke-width=".5" fill="none"/>
-          <circle cx="210" cy="60" r="55" stroke="#c9a227" stroke-width=".4"/>
-          <circle cx="210" cy="360" r="55" stroke="#c9a227" stroke-width=".4"/>
-          <circle cx="90" cy="185" r="55" stroke="#c9a227" stroke-width=".4"/>
-          <circle cx="330" cy="185" r="55" stroke="#c9a227" stroke-width=".4"/>
-          <circle cx="90" cy="270" r="55" stroke="#c9a227" stroke-width=".4"/>
-          <circle cx="330" cy="270" r="55" stroke="#c9a227" stroke-width=".4"/>
         </svg>
         <img src="/logo.jpeg" alt="Nicolle Sáenz – Artesana en macramé Madrid Cundinamarca Colombia" class="logo-ancestral" loading="lazy" onerror="this.src='https://placehold.co/320x340/c9a227/040d1e?text=NICOLLE'"/>
       </div>
@@ -679,7 +634,6 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   </div>
 </section>
 
-<!-- WAVE -->
 <div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q150 5 300 25 Q450 45 600 25 Q750 5 900 25 Q1050 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".15"/></svg></div>
 
 <!-- SERVICIOS -->
@@ -701,35 +655,6 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
     <div class="grid-srv" id="grid-servicios"></div>
   </div>
 </section>
-
-<!-- MANIFIESTO -->
-<div id="manifiesto">
-  <div class="manif-inner">
-    <div class="manif-text reveal">
-      <span class="sec-label">Manifiesto</span>
-      <h2 class="sec-titulo" style="font-size:clamp(1.1rem,3vw,2rem)">El <span>Tejido</span> como<br/>Práctica de Vida</h2>
-      <p class="manif-frase">"La mochila es una narrativa tejida, donde se teje el pensamiento y el movimiento. Su punto de partida es el espiral."</p>
-      <p class="manif-p">El tejido a mano es una práctica de paciencia que nace de manos creativas y tiempo. <strong>No vendo accesorios, hago que las mujeres se sientan mejor consigo mismas.</strong> Las fibras de hilo encerado, algodón, poliéster y seda son el puente entre la tierra y quien la porta.</p>
-    </div>
-    <div class="manif-geo" aria-hidden="true">
-      <svg class="manif-geo-svg" width="340" height="340" viewBox="0 0 340 340" fill="none">
-        <circle cx="170" cy="170" r="165" stroke="#c9a227" stroke-width=".8"/>
-        <circle cx="170" cy="170" r="110" stroke="#c9a227" stroke-width=".6"/>
-        <circle cx="170" cy="170" r="55" stroke="#c9a227" stroke-width=".8"/>
-        <circle cx="170" cy="115" r="55" stroke="#c9a227" stroke-width=".5"/>
-        <circle cx="170" cy="225" r="55" stroke="#c9a227" stroke-width=".5"/>
-        <circle cx="123" cy="142" r="55" stroke="#c9a227" stroke-width=".5"/>
-        <circle cx="217" cy="142" r="55" stroke="#c9a227" stroke-width=".5"/>
-        <circle cx="123" cy="198" r="55" stroke="#c9a227" stroke-width=".5"/>
-        <circle cx="217" cy="198" r="55" stroke="#c9a227" stroke-width=".5"/>
-        <polygon points="170,65 260,225 80,225" stroke="#c9a227" stroke-width=".6" fill="none"/>
-        <polygon points="170,275 80,115 260,115" stroke="#c9a227" stroke-width=".6" fill="none"/>
-        <circle cx="170" cy="170" r="8" fill="#c9a227" opacity=".4"/>
-        <circle cx="170" cy="170" r="3" fill="#c9a227"/>
-      </svg>
-    </div>
-  </div>
-</div>
 
 <!-- TESTIMONIOS -->
 <section id="testimonios">
@@ -754,13 +679,12 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <div class="container reveal">
     <span class="sec-label">Sígueme en redes</span>
     <h2 class="sec-titulo"><span>@nic0llesaenz</span> en Instagram</h2>
-    <div class="instagram-grid">
-      <div class="instagram-card"><div class="instagram-image"><img src="https://images.pexels.com/photos/1430320/pexels-photo-1430320.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Cadena 7 Chakras artesanal" loading="lazy"/><div class="instagram-overlay"><span>❤️ 38</span><span>💬 1</span></div></div><div class="instagram-info"><p class="instagram-caption">✨ Cadena 7 Chakras en hilo invisible y piedras naturales 🟣🔵⚪️🟢🟤🟡🔴</p><p class="instagram-hashtags">#chakras #artesanal #equilibrioespiritual</p><p class="instagram-date">📅 12 de enero, 2024</p><a href="https://www.instagram.com/p/C1-sbuKMyQu/" target="_blank" rel="noopener noreferrer" class="instagram-view">Ver en Instagram →</a></div></div>
-      <div class="instagram-card"><div class="instagram-image"><img src="https://images.pexels.com/photos/17854979/pexels-photo-17854979/free-photo-of-pulsera-de-cuenta.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Pulsera tejida macramé" loading="lazy"/><div class="instagram-overlay"><span>❤️ 50</span><span>💬 1</span></div></div><div class="instagram-info"><p class="instagram-caption">🧵 Pulsera tejida punto de arroz en hilo encerado. Tobillera y muñeca.</p><p class="instagram-hashtags">#pulcerastejidas #arcoiris #artesanal</p><p class="instagram-date">📅 Envíos a toda Colombia 🐆</p><a href="https://www.instagram.com/p/CmwdumOuZHp/" target="_blank" rel="noopener noreferrer" class="instagram-view">Ver en Instagram →</a></div></div>
-      <div class="instagram-card"><div class="instagram-image"><img src="https://images.pexels.com/photos/3303061/pexels-photo-3303061.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Mochila tejida crochet" loading="lazy"/><div class="instagram-overlay"><span>❤️ 40</span><span>💬 3</span></div></div><div class="instagram-info"><p class="instagram-caption">🎒 Mi primera mochila tejida en crochet 🧶 Tejiendo concentración, los caminos son infinitos.</p><p class="instagram-hashtags">#espiral #mochilas #crochet #caminos</p><p class="instagram-date">📅 27 de enero, 2024</p><a href="https://www.instagram.com/p/C2m8ZNru8mn/" target="_blank" rel="noopener noreferrer" class="instagram-view">Ver en Instagram →</a></div></div>
-      <div class="instagram-card"><div class="instagram-image"><img src="https://images.pexels.com/photos/29789361/pexels-photo-29789361/free-photo-of-arbol-de-la-vida-artesanal-con-piedras.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Árbol de la vida piedras semipreciosas" loading="lazy"/><div class="instagram-overlay"><span>❤️ 59</span><span>💬 2</span></div></div><div class="instagram-info"><p class="instagram-caption">🌳 Nacieron estos árboles de la vida hechos por mis manos creadoras. Con piedras semipreciosas, paciencia y amor 🔮</p><p class="instagram-hashtags">#macrame #arboldelavida #gemasnaturales</p><p class="instagram-date">📅 11 de julio, 2024</p><a href="https://www.instagram.com/p/C9QaxP2vCl2/" target="_blank" rel="noopener noreferrer" class="instagram-view">Ver en Instagram →</a></div></div>
+    <div class="instagram-grid" id="instagram-grid">
+      <!-- Se llena dinámicamente con JS -->
     </div>
-    <a href="https://www.instagram.com/nic0llesaenz/" target="_blank" rel="noopener noreferrer" class="instagram-link">📷 Seguir en Instagram</a>
+    <div style="text-align:center">
+      <a href="https://www.instagram.com/nic0llesaenz/" target="_blank" rel="noopener noreferrer" class="instagram-link">📷 Seguir en Instagram · @nic0llesaenz</a>
+    </div>
   </div>
 </section>
 
@@ -769,7 +693,6 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <div class="container manif-filosof reveal">
     <span class="sec-label" style="justify-content:center;display:flex">Manifiesto</span>
     <h2 class="sec-titulo" style="text-align:center">El <span>Tejido</span> como Práctica de Vida</h2>
-    <!-- Geometría sagrada centrada -->
     <div style="display:flex;justify-content:center;margin:1.8rem 0">
       <svg width="80" height="80" viewBox="0 0 80 80" fill="none" opacity=".45" style="animation:raysRot 40s linear infinite">
         <circle cx="40" cy="40" r="38" stroke="#c9a227" stroke-width="1"/>
@@ -793,11 +716,10 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
 <section id="contacto">
   <div class="container reveal">
     <div class="c-card">
-      <!-- pequeña flor de la vida decorativa -->
       <div style="display:flex;justify-content:center;margin-bottom:1rem">
         <svg width="52" height="52" viewBox="0 0 52 52" fill="none" opacity=".3">
           <circle cx="26" cy="26" r="23" stroke="#c9a227" stroke-width="1"/>
-          <path d="M26 26 m0,-14 a14,14 0 1,1-.05,0 m0,8 a8,8 0 1,1-.05,0" fill="none" stroke="#c9a227" stroke-width="1.3"/>
+          <circle cx="26" cy="26" r="13" stroke="#c9a227" stroke-width=".8"/>
           <circle cx="26" cy="26" r="2.5" fill="#c9a227"/>
         </svg>
       </div>
@@ -835,26 +757,212 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
 </footer>
 
 <script>
-/* ═══ DATOS ═══ */
+/* ══════════════════════════════════════════════
+   DATOS DE CATEGORÍAS
+══════════════════════════════════════════════ */
 const CATEGORIAS=[
-  {slug:'manillas-pulseras',icon:'🪬',title:'Manillas & Pulseras',desc:'Tejidas en macramé, mostacilla y crochet. Hecho a mano.',price:'Desde $25.000'},
-  {slug:'collares-joyas',icon:'📿',title:'Collares & Joyas',desc:'Con cristales, piedras preciosas, cuarzos, oro y plata.',price:'Desde $35.000'},
-  {slug:'mochilas-tejidas',icon:'🎒',title:'Mochilas Tejidas',desc:'Narrativa tejida. El punto de partida es el espiral.',price:'Desde $120.000'},
-  {slug:'cuellos-bufandas',icon:'🧣',title:'Cuellos & Bufandas',desc:'Abrigan caminos. Fibras naturales y sintéticas.',price:'Desde $40.000'},
-  {slug:'productos-organicos',icon:'🌿',title:'Productos Orgánicos',desc:'Bálsamo labial, cremas, aceites esenciales.',price:'Desde $15.000'},
-  {slug:'talleres-creativos',icon:'✨',title:'Talleres Creativos',desc:'Para niños y adultos. Aprende macramé y crochet.',price:'Consultar'},
-  {slug:'piedras-cristales',icon:'💎',title:'Piedras & Cristales',desc:'Cuarzos, esmeraldas, piedras preciosas, dijes.',price:'Desde $20.000'},
-  {slug:'disenos-personalizados',icon:'🎨',title:'Diseños Personalizados',desc:'Tu historia tejida a mano. Piezas únicas.',price:'A convenir'}
+  {slug:'manillas-pulseras',icon:'🪬',title:'Manillas & Pulseras',desc:'Tejidas en macramé, mostacilla y crochet. Hecho a mano con amor y dedicación.',price:'Desde $25.000'},
+  {slug:'collares-joyas',icon:'📿',title:'Collares & Joyas',desc:'Con cristales, piedras preciosas, cuarzos, oro y plata. Cada una única.',price:'Desde $35.000'},
+  {slug:'mochilas-tejidas',icon:'🎒',title:'Mochilas Tejidas',desc:'Narrativa tejida. El punto de partida es el espiral. Crochet artesanal.',price:'Desde $120.000'},
+  {slug:'cuellos-bufandas',icon:'🧣',title:'Cuellos & Bufandas',desc:'Abrigan caminos. Fibras naturales y sintéticas tejidas a mano.',price:'Desde $40.000'},
+  {slug:'productos-organicos',icon:'🌿',title:'Productos Orgánicos',desc:'Bálsamo labial, cremas, aceites esenciales. Cuidado natural.',price:'Desde $15.000'},
+  {slug:'talleres-creativos',icon:'✨',title:'Talleres Creativos',desc:'Para niños y adultos. Aprende macramé y crochet con Nicolle.',price:'Consultar'},
+  {slug:'piedras-cristales',icon:'💎',title:'Piedras & Cristales',desc:'Cuarzos, esmeraldas, piedras preciosas, dijes únicos.',price:'Desde $20.000'},
+  {slug:'disenos-personalizados',icon:'🎨',title:'Diseños Personalizados',desc:'Tu historia tejida a mano. Piezas únicas creadas especialmente para ti.',price:'A convenir'}
 ];
-let carrito=[],productosData={},chatOpen=false,chatHistory=[];
 
-/* ═══ HELPERS ═══ */
+/* ══════════════════════════════════════════════
+   POSTS REALES DE INSTAGRAM @nic0llesaenz
+   Usando oEmbed API de Instagram (sin token)
+══════════════════════════════════════════════ */
+const IG_POSTS = [
+  {
+    url: 'https://www.instagram.com/p/C1-sbuKMyQu/',
+    caption: '✨ Cadena 7 Chakras en hilo invisible y piedras naturales 🟣🔵⚪️🟢🟤🟡🔴',
+    hashtags: '#chakras #artesanal #equilibrioespiritual #piedraspreciosas',
+    date: '12 de enero, 2024',
+    likes: 38,
+    comments: 1
+  },
+  {
+    url: 'https://www.instagram.com/p/CmwdumOuZHp/',
+    caption: '🧵 Pulsera tejida punto de arroz en hilo encerado. Tobillera y muñeca. Envíos a toda Colombia 🐆',
+    hashtags: '#pulcerastejidas #arcoiris #artesanal #macrame #colombia',
+    date: 'Envíos Colombia 🇨🇴',
+    likes: 50,
+    comments: 1
+  },
+  {
+    url: 'https://www.instagram.com/p/C2m8ZNru8mn/',
+    caption: '🎒 Mi primera mochila tejida en crochet 🧶 Tejiendo concentración, los caminos son infinitos.',
+    hashtags: '#espiral #mochilas #crochet #caminos #tejidoamano',
+    date: '27 de enero, 2024',
+    likes: 40,
+    comments: 3
+  },
+  {
+    url: 'https://www.instagram.com/p/C9QaxP2vCl2/',
+    caption: '🌳 Nacieron estos árboles de la vida hechos por mis manos creadoras. Con piedras semipreciosas, paciencia y amor 🔮',
+    hashtags: '#macrame #arboldelavida #gemasnaturales #artesanias #colombia',
+    date: '11 de julio, 2024',
+    likes: 59,
+    comments: 2
+  }
+];
+
+/* Función para cargar imagen via oEmbed de Instagram */
+async function fetchIgThumbnail(postUrl) {
+  try {
+    // Usar el endpoint de oEmbed de Instagram
+    const oembedUrl = `https://graph.facebook.com/v18.0/instagram_oembed?url=${encodeURIComponent(postUrl)}&maxwidth=400`;
+    const res = await fetch(oembedUrl);
+    if (res.ok) {
+      const data = await res.json();
+      return data.thumbnail_url || null;
+    }
+  } catch(e) {}
+  return null;
+}
+
+/* Construir las cards de Instagram */
+function buildInstagramCards() {
+  const grid = document.getElementById('instagram-grid');
+  grid.innerHTML = '';
+
+  IG_POSTS.forEach((post, i) => {
+    const card = document.createElement('div');
+    card.className = 'instagram-card reveal';
+    card.style.transitionDelay = (i * 0.1) + 's';
+
+    card.innerHTML = `
+      <div class="instagram-image" id="ig-img-${i}">
+        <div class="ig-skeleton" style="width:100%;height:100%;position:absolute;inset:0"></div>
+        <div class="ig-img-error" id="ig-err-${i}" style="display:none">
+          <span style="font-size:2rem">📷</span>
+          <span>Ver en Instagram</span>
+        </div>
+      </div>
+      <div class="instagram-overlay">
+        <span>❤️ ${post.likes}</span>
+        <span>💬 ${post.comments}</span>
+      </div>
+      <div class="instagram-info">
+        <p class="instagram-caption">${post.caption}</p>
+        <p class="instagram-hashtags">${post.hashtags}</p>
+        <p class="instagram-date">📅 ${post.date}</p>
+        <a href="${post.url}" target="_blank" rel="noopener noreferrer" class="instagram-view">
+          Ver publicación original →
+        </a>
+      </div>
+    `;
+
+    grid.appendChild(card);
+
+    // Intentar cargar imagen real via oEmbed, sino usar proxy
+    loadIgImage(i, post.url);
+  });
+
+  setupReveal();
+}
+
+async function loadIgImage(idx, postUrl) {
+  const container = document.getElementById(`ig-img-${idx}`);
+  const errorDiv = document.getElementById(`ig-err-${idx}`);
+  if (!container) return;
+
+  // Método 1: oEmbed directo (funciona sin token para posts públicos)
+  // Método 2: Proxy de imágenes de Instagram via URL pública
+  // Instagram bloquea iframes, así que usamos el thumbnail de oEmbed
+
+  // Extraer shortcode del URL
+  const match = postUrl.match(/\/p\/([A-Za-z0-9_-]+)/);
+  if (!match) { showIgFallback(idx, postUrl); return; }
+  const shortcode = match[1];
+
+  // URLs de thumbnail de Instagram (formatos conocidos)
+  const thumbnailUrls = [
+    `https://www.instagram.com/p/${shortcode}/media/?size=l`,
+    `https://instagram.com/p/${shortcode}/media/`,
+  ];
+
+  let loaded = false;
+  for (const src of thumbnailUrls) {
+    try {
+      const ok = await testImage(src);
+      if (ok) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `Publicación Instagram @nic0llesaenz`;
+        img.loading = 'lazy';
+        img.onerror = () => { if(!loaded) showIgFallback(idx, postUrl); };
+        img.onload = () => { loaded = true; };
+        // Quitar skeleton
+        container.querySelector('.ig-skeleton').remove();
+        container.appendChild(img);
+
+        // Overlay de likes
+        const overlay = container.nextElementSibling;
+        if(overlay && overlay.classList.contains('instagram-overlay')) {
+          container.appendChild(overlay.cloneNode(true));
+        }
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // Si ningún método funcionó, mostrar fallback elegante
+  showIgFallback(idx, postUrl);
+}
+
+function testImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = src;
+    setTimeout(() => resolve(false), 3000);
+  });
+}
+
+function showIgFallback(idx, postUrl) {
+  const container = document.getElementById(`ig-img-${idx}`);
+  if (!container) return;
+  const skeleton = container.querySelector('.ig-skeleton');
+  if (skeleton) skeleton.remove();
+
+  // Fallback: botón bonito para ver en Instagram
+  container.style.background = 'linear-gradient(135deg,rgba(131,58,180,.3),rgba(253,29,29,.2),rgba(252,176,69,.15))';
+  container.innerHTML = `
+    <a href="${postUrl}" target="_blank" rel="noopener noreferrer"
+       style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-decoration:none;color:var(--crema)">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" style="opacity:.8">
+        <rect x="2" y="2" width="20" height="20" rx="5" stroke="#c9a227" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="4" stroke="#c9a227" stroke-width="1.5"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="#c9a227"/>
+      </svg>
+      <span style="font-family:'Raleway',sans-serif;font-size:.72rem;color:var(--oro-suave);letter-spacing:.08em;text-align:center;padding:0 1rem">
+        Ver publicación<br/>en Instagram
+      </span>
+    </a>
+  `;
+}
+
+/* ══════════════════════════════════════════════
+   VARIABLES GLOBALES
+══════════════════════════════════════════════ */
+let carrito=[], productosData={}, chatOpen=false, chatHistory=[];
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
 const formatCOP=v=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',minimumFractionDigits:0}).format(v);
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function escHtml(s){if(!s)return'';return s.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');}
 function sanitizeMd(s){return escHtml(s).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');}
 
-/* ═══ CARRITO ═══ */
+/* ══════════════════════════════════════════════
+   CARRITO
+══════════════════════════════════════════════ */
 function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
 function closeCart(){document.getElementById('cartPanel').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
 function saveCarrito(){try{localStorage.setItem('carrito_nicolle',JSON.stringify(carrito));}catch(e){}updateCartUI();}
@@ -895,7 +1003,9 @@ async function procesarPago(){
   }catch(e){showToast('⚠️ Error de conexión');}
 }
 
-/* ═══ IMÁGENES ═══ */
+/* ══════════════════════════════════════════════
+   IMÁGENES DE PRODUCTOS
+══════════════════════════════════════════════ */
 async function loadImages(slug){try{const r=await fetch(`/api/images/${slug}`);const d=await r.json();if(d.success&&d.images.length)renderGallery(slug,d.images);}catch(e){}}
 function renderGallery(slug,images){
   const grid=document.getElementById(`gallery-${slug}`);if(!grid)return;
@@ -936,7 +1046,9 @@ async function handleFiles(slug,files){
   else showToast('⚠️ Error al subir');
 }
 
-/* ═══ BUILD CARDS ═══ */
+/* ══════════════════════════════════════════════
+   BUILD CARDS DE PRODUCTOS
+══════════════════════════════════════════════ */
 function buildCards(){
   const grid=document.getElementById('grid-servicios');grid.innerHTML='';
   CATEGORIAS.forEach((cat,i)=>{
@@ -953,15 +1065,16 @@ function buildCards(){
       <div class="card-gallery">
         <div class="gallery-grid" id="gallery-${cat.slug}">
           <div class="gallery-empty" style="grid-column:1/-1">
-            <svg width="40" height="40" viewBox="0 0 50 50" fill="none" style="animation:raysRot 20s linear infinite">
-              <circle cx="25" cy="25" r="22" stroke="#c9a227" stroke-width="1" opacity=".4"/>
-              <circle cx="25" cy="25" r="13" stroke="#c9a227" stroke-width=".8" opacity=".4"/>
-              <circle cx="25" cy="12" r="7" stroke="#c9a227" stroke-width=".5" opacity=".3"/>
-              <circle cx="25" cy="38" r="7" stroke="#c9a227" stroke-width=".5" opacity=".3"/>
-              <circle cx="13" cy="19" r="7" stroke="#c9a227" stroke-width=".5" opacity=".3"/>
-              <circle cx="37" cy="19" r="7" stroke="#c9a227" stroke-width=".5" opacity=".3"/>
-              <circle cx="25" cy="25" r="2.5" fill="#c9a227" opacity=".4"/>
+            <svg width="48" height="48" viewBox="0 0 50 50" fill="none" style="animation:raysRot 20s linear infinite;opacity:.4">
+              <circle cx="25" cy="25" r="22" stroke="#c9a227" stroke-width="1"/>
+              <circle cx="25" cy="25" r="13" stroke="#c9a227" stroke-width=".8"/>
+              <circle cx="25" cy="12" r="7" stroke="#c9a227" stroke-width=".5"/>
+              <circle cx="25" cy="38" r="7" stroke="#c9a227" stroke-width=".5"/>
+              <circle cx="13" cy="19" r="7" stroke="#c9a227" stroke-width=".5"/>
+              <circle cx="37" cy="19" r="7" stroke="#c9a227" stroke-width=".5"/>
+              <circle cx="25" cy="25" r="2.5" fill="#c9a227"/>
             </svg>
+            <p style="font-family:'Raleway',sans-serif;font-size:.72rem;color:var(--oro-suave);opacity:.5;margin-top:.8rem">Sube tus fotos 📷</p>
           </div>
         </div>
       </div>
@@ -970,7 +1083,10 @@ function buildCards(){
           <input type="file" accept="image/*" multiple id="inp-${cat.slug}" aria-label="Subir imagen"/>
           <span class="upload-icon">📷</span>
         </div>
-        <span class="upload-msg" id="umsg-${cat.slug}"></span>
+        <div>
+          <p style="font-family:'Raleway',sans-serif;font-size:.65rem;color:var(--oro-suave);opacity:.65">Subir fotos del producto</p>
+          <span class="upload-msg" id="umsg-${cat.slug}"></span>
+        </div>
       </div>
     `;
     grid.appendChild(card);
@@ -984,7 +1100,9 @@ function buildCards(){
   setupReveal();
 }
 
-/* ═══ FILTERS ═══ */
+/* ══════════════════════════════════════════════
+   FILTROS
+══════════════════════════════════════════════ */
 document.getElementById('filterRow').addEventListener('click',e=>{
   const btn=e.target.closest('.filter-btn');if(!btn)return;
   document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
@@ -992,14 +1110,18 @@ document.getElementById('filterRow').addEventListener('click',e=>{
   document.querySelectorAll('.card').forEach(c=>{c.style.display=(f==='all'||c.dataset.cat===f)?'flex':'none';});
 });
 
-/* ═══ REVEAL ═══ */
+/* ══════════════════════════════════════════════
+   REVEAL SCROLL
+══════════════════════════════════════════════ */
 function setupReveal(){
   document.querySelectorAll('.reveal').forEach(el=>{
     new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.08}).observe(el);
   });
 }
 
-/* ═══ CHAT ═══ */
+/* ══════════════════════════════════════════════
+   CHAT
+══════════════════════════════════════════════ */
 function toggleChat(){
   chatOpen=!chatOpen;
   document.getElementById('chat-window').classList.toggle('open',chatOpen);
@@ -1031,15 +1153,19 @@ async function sendMsg(){
   }catch(e){showTyping(false);addMsg('⚠️ Error de conexión. WhatsApp: **301 596 7607**','bot');}
 }
 
-/* ═══ CURSOR ═══ */
+/* ══════════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════════ */
 const cursor=document.getElementById('cursor');
 document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';});
-document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap').forEach(el=>{
+document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap,.instagram-card').forEach(el=>{
   el.addEventListener('mouseenter',()=>cursor.classList.add('big'));
   el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
 });
 
-/* ═══ EVENTS ═══ */
+/* ══════════════════════════════════════════════
+   EVENTOS
+══════════════════════════════════════════════ */
 document.getElementById('chat-sun').addEventListener('click',toggleChat);
 document.getElementById('chat-sun').addEventListener('keypress',e=>{if(e.key==='Enter'||e.key===' ')toggleChat();});
 document.getElementById('chat-send').addEventListener('click',sendMsg);
@@ -1057,9 +1183,12 @@ document.getElementById('checkoutBtn').addEventListener('click',procesarPago);
 document.getElementById('lightbox-close').onclick=()=>document.getElementById('lightbox').classList.remove('show');
 document.getElementById('lightbox').onclick=e=>{if(e.target.id==='lightbox')document.getElementById('lightbox').classList.remove('show');};
 
-/* ═══ INIT ═══ */
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
 try{const s=localStorage.getItem('carrito_nicolle');if(s)carrito=JSON.parse(s);}catch(e){}
 buildCards();
+buildInstagramCards();
 updateCartUI();
 sendWelcome();
 </script>
