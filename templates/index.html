@@ -140,25 +140,24 @@ body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--azul);color
 .btn-checkout{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff;box-shadow:0 4px 20px rgba(46,204,113,.3)}
 
 /* ═══════════════════════════════════
-   CHAT – SOL LIMPIO (sin geometría de fondo)
+   CHAT – SOL CON ESPIRAL (igual al original)
 ═══════════════════════════════════ */
 #chat-container{position:fixed;bottom:105px;right:28px;z-index:8000;font-family:'Raleway',sans-serif}
-#chat-sun{position:relative;width:68px;height:68px;cursor:none;animation:sunFloat 5s ease-in-out infinite;filter:drop-shadow(0 8px 22px rgba(201,162,39,.6));transition:transform .3s}
-#chat-sun:hover{transform:scale(1.12) rotate(15deg)}
-@keyframes sunFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#chat-sun{position:relative;width:64px;height:64px;cursor:none;animation:sunFloat 5s ease-in-out infinite;filter:drop-shadow(0 8px 20px rgba(201,162,39,.55));transition:transform .3s}
+#chat-sun:hover{transform:scale(1.12) rotate(12deg)}
+@keyframes sunFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 
 /* Rayos del sol girando */
-.sun-rays-svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;animation:raysRot 20s linear infinite}
+.sun-rays-svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;animation:raysRot 28s linear infinite}
 @keyframes raysRot{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 
 /* Núcleo del sol */
-.sun-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:radial-gradient(circle at 30% 30%,var(--oro-suave),var(--oro) 45%,var(--bronce));border-radius:50%;box-shadow:inset 0 0 16px rgba(255,255,255,.65),0 0 36px rgba(201,162,39,.8),0 0 60px rgba(201,162,39,.25);z-index:2}
+.sun-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;background:radial-gradient(circle at 32% 32%,#f5e6a3,#c9a227 50%,#9c6e1b);border-radius:50%;box-shadow:inset 0 0 14px rgba(255,255,255,.7),0 0 32px rgba(201,162,39,.75);z-index:2}
 
-/* Espiral animada dentro del sol */
-.sun-spiral{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;z-index:3;animation:spiralSpin 8s linear infinite}
-@keyframes spiralSpin{from{transform:translate(-50%,-50%) rotate(0deg) scale(1)}50%{transform:translate(-50%,-50%) rotate(180deg) scale(1.1)}to{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+/* ESPIRAL - emoji en el centro */
+.sun-emoji{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;z-index:3;text-shadow:0 0 10px rgba(201,162,39,.9)}
 
-.sun-tip{position:absolute;bottom:76px;right:0;background:rgba(4,13,30,.96);border:1px solid rgba(201,162,39,.35);color:var(--oro-suave);font-size:.66rem;letter-spacing:.08em;padding:.45rem .9rem;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.sun-tip{position:absolute;bottom:72px;right:0;background:rgba(4,13,30,.96);border:1px solid rgba(201,162,39,.35);color:var(--oro-suave);font-size:.68rem;letter-spacing:.08em;padding:.45rem .9rem;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
 #chat-sun:hover .sun-tip{opacity:1}
 
 /* Chat window */
@@ -277,7 +276,7 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .tag:hover{background:rgba(201,162,39,.16);border-color:rgba(201,162,39,.4)}
 
 /* ═══════════════════════════════════
-   CREACIONES / SERVICIOS - CARDS MÁS GRANDES
+   CREACIONES / SERVICIOS - CARDS
 ═══════════════════════════════════ */
 #servicios{background:var(--azul-mid);position:relative;overflow:hidden}
 #servicios::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='1' fill='%23c9a227' fill-opacity='0.06'/%3E%3C/svg%3E");z-index:0}
@@ -285,11 +284,7 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .filter-row{display:flex;gap:.4rem;flex-wrap:wrap}
 .filter-btn{padding:.35rem 1rem;border:1px solid rgba(201,162,39,.2);border-radius:20px;background:none;cursor:pointer;font-size:.68rem;color:var(--crema);opacity:.65;font-family:'Raleway',sans-serif;transition:all .2s;letter-spacing:.06em}
 .filter-btn:hover,.filter-btn.active{background:rgba(201,162,39,.12);border-color:var(--oro);color:var(--oro-claro);opacity:1}
-
-/* GRID MÁS ANCHO - CARDS GRANDES */
 .grid-srv{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:2.2rem;margin-top:0;position:relative;z-index:1}
-
-/* CARD - MÁS GRANDE */
 .card{background:rgba(10,24,48,.85);border:1px solid rgba(201,162,39,.18);border-radius:22px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s;display:flex;flex-direction:column;backdrop-filter:blur(6px);position:relative}
 .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--oro),transparent);transform:scaleX(0);transition:transform .45s;z-index:1}
 .card:hover{transform:translateY(-8px);border-color:rgba(201,162,39,.5);box-shadow:0 28px 60px rgba(0,0,0,.6),0 0 50px rgba(201,162,39,.07)}
@@ -299,8 +294,6 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .card-t{font-family:'Cinzel Decorative',serif;font-size:1.1rem;color:var(--oro-claro);margin-bottom:.5rem;letter-spacing:.02em}
 .card-d{font-size:.92rem;line-height:1.72;color:var(--crema);opacity:.78}
 .card-price{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.78rem;color:var(--oro);font-family:'Raleway',sans-serif;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.15);padding:.3rem .9rem;border-radius:12px;letter-spacing:.05em}
-
-/* GALERÍA 3×3 MÁS GRANDE */
 .card-gallery{padding:0 1.2rem .6rem}
 .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}
 .gallery-img-wrap{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(201,162,39,.12);cursor:pointer}
@@ -311,8 +304,6 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .producto-overlay{position:absolute;bottom:0;left:0;right:0;padding:.4rem .5rem;background:linear-gradient(transparent,rgba(4,13,30,.9));font-size:.65rem;text-align:center;color:var(--oro-suave);font-family:'Raleway',sans-serif;cursor:pointer;transition:background .2s}
 .producto-overlay:hover{background:linear-gradient(transparent,rgba(201,162,39,.35))}
 .gallery-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
-
-/* UPLOAD MÁS GRANDE */
 .card-upload{padding:.7rem 1.2rem 1.2rem;display:flex;justify-content:center;align-items:center;gap:.8rem}
 .upload-zone{border:2px dashed rgba(201,162,39,.28);border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;background:rgba(0,0,0,.18);position:relative}
 .upload-zone:hover,.upload-zone.drag-over{border-color:var(--oro);background:rgba(201,162,39,.12);transform:scale(1.06)}
@@ -335,35 +326,26 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .testimonio-autor{color:var(--oro-claro);font-weight:400;font-size:.76rem;font-family:'Raleway',sans-serif;letter-spacing:.08em}
 
 /* ═══════════════════════════════════
-   INSTAGRAM - CARDS MEJORADAS
+   INSTAGRAM
 ═══════════════════════════════════ */
 #instagram{background:var(--azul);text-align:center}
 .instagram-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.8rem;margin-top:2.2rem;text-align:left}
-
-/* Card con shimmer de carga */
 .instagram-card{background:rgba(10,24,48,.85);border:1px solid rgba(201,162,39,.18);border-radius:22px;overflow:hidden;transition:transform .35s,box-shadow .35s,border-color .35s;position:relative}
 .instagram-card:hover{transform:translateY(-8px);border-color:rgba(201,162,39,.5);box-shadow:0 28px 50px rgba(0,0,0,.55),0 0 40px rgba(201,162,39,.07)}
-
-/* Esqueleto de carga */
 .ig-skeleton{animation:shimmer 1.8s infinite linear;background:linear-gradient(90deg,rgba(201,162,39,.04) 25%,rgba(201,162,39,.12) 50%,rgba(201,162,39,.04) 75%);background-size:200% 100%}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
 .instagram-image{position:relative;overflow:hidden;aspect-ratio:1;background:rgba(7,21,40,.9)}
 .instagram-image img{width:100%;height:100%;object-fit:cover;transition:transform .55s;display:block}
 .instagram-card:hover .instagram-image img{transform:scale(1.07)}
 .instagram-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(4,13,30,.85));display:flex;align-items:flex-end;padding:1rem;gap:1.2rem;color:#fff;font-size:.82rem;opacity:0;transition:opacity .3s;font-family:'Raleway',sans-serif}
 .instagram-card:hover .instagram-overlay{opacity:1}
-
 .instagram-info{padding:1.1rem 1.2rem 1rem}
 .instagram-caption{font-size:.86rem;line-height:1.6;color:var(--crema);margin-bottom:.5rem;font-style:italic}
 .instagram-hashtags{font-size:.7rem;color:var(--oro-suave);opacity:.65;margin-bottom:.45rem;font-family:'Raleway',sans-serif}
 .instagram-date{font-size:.65rem;color:var(--oro);font-family:'Raleway',sans-serif;margin-bottom:.7rem;letter-spacing:.04em}
 .instagram-view{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--oro-claro);text-decoration:none;font-family:'Raleway',sans-serif;transition:color .2s,gap .2s;letter-spacing:.05em;border:1px solid rgba(201,162,39,.2);padding:.3rem .8rem;border-radius:20px}
 .instagram-view:hover{color:var(--oro);border-color:var(--oro);gap:.6rem}
-
-/* Badge de error de imagen */
 .ig-img-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:rgba(4,13,30,.95);color:var(--oro-suave);font-family:'Raleway',sans-serif;font-size:.72rem;text-align:center;padding:1rem}
-
 .instagram-link{display:inline-flex;align-items:center;gap:.8rem;margin-top:2.2rem;padding:.85rem 2.4rem;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;border-radius:40px;text-decoration:none;font-family:'Raleway',sans-serif;font-weight:500;font-size:.78rem;transition:transform .2s,box-shadow .2s}
 .instagram-link:hover{transform:scale(1.05);box-shadow:0 8px 30px rgba(253,29,29,.3)}
 
@@ -475,29 +457,26 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <span id="cartCount">0</span>
 </div>
 
-<!-- ═══ CHAT – SOL LIMPIO (solo rayos + núcleo + espiral) ═══ -->
+<!-- ═══ CHAT – SOL CON ESPIRAL (exactamente igual al original) ═══ -->
 <div id="chat-container">
   <div id="chat-sun" role="button" aria-label="Abrir chat" tabindex="0">
-    <!-- Solo rayos del sol, sin geometría extra -->
-    <svg class="sun-rays-svg" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="34" cy="34" r="20" stroke="#c9a227" stroke-width="1.3" opacity=".55"/>
-      <circle cx="34" cy="34" r="12" stroke="#c9a227" stroke-width=".9" opacity=".4"/>
-      <line x1="34" y1="2" x2="34" y2="14" stroke="#c9a227" stroke-width="2.2"/>
-      <line x1="34" y1="54" x2="34" y2="66" stroke="#c9a227" stroke-width="2.2"/>
-      <line x1="2" y1="34" x2="14" y2="34" stroke="#c9a227" stroke-width="2.2"/>
-      <line x1="54" y1="34" x2="66" y2="34" stroke="#c9a227" stroke-width="2.2"/>
-      <line x1="11" y1="11" x2="20" y2="20" stroke="#c9a227" stroke-width="2"/>
-      <line x1="48" y1="48" x2="57" y2="57" stroke="#c9a227" stroke-width="2"/>
-      <line x1="57" y1="11" x2="48" y2="20" stroke="#c9a227" stroke-width="2"/>
-      <line x1="20" y1="48" x2="11" y2="57" stroke="#c9a227" stroke-width="2"/>
+    <!-- Rayos del sol girando -->
+    <svg class="sun-rays-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="19" fill="none" stroke="#c9a227" stroke-width="1.4" opacity=".55"/>
+      <circle cx="32" cy="32" r="11" fill="none" stroke="#c9a227" stroke-width="1" opacity=".4"/>
+      <line x1="32" y1="2" x2="32" y2="13" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="32" y1="51" x2="32" y2="62" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="2" y1="32" x2="13" y2="32" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="51" y1="32" x2="62" y2="32" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="11" y1="11" x2="19" y2="19" stroke="#c9a227" stroke-width="2"/>
+      <line x1="45" y1="45" x2="53" y2="53" stroke="#c9a227" stroke-width="2"/>
+      <line x1="53" y1="11" x2="45" y2="19" stroke="#c9a227" stroke-width="2"/>
+      <line x1="19" y1="45" x2="11" y2="53" stroke="#c9a227" stroke-width="2"/>
     </svg>
     <!-- Núcleo dorado -->
     <div class="sun-core"></div>
-    <!-- Espiral animada SVG dentro del sol -->
-    <svg class="sun-spiral" viewBox="0 0 30 30" fill="none">
-      <path d="M15 15 C15 15, 15 8, 20 8 C25 8, 25 15, 20 15 C17 15, 15 12, 15 10 C15 8, 17 6, 20 6" stroke="#040d1e" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
-      <path d="M15 15 C12 15, 6 15, 6 10 C6 5, 11 4, 15 7" stroke="#040d1e" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
-    </svg>
+    <!-- ESPIRAL: emoji en el centro (igual al original) -->
+    <div class="sun-emoji">🌀</div>
     <div class="sun-tip">Asistente de Nicolle ✨</div>
   </div>
   <div id="chat-window">
@@ -679,9 +658,7 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <div class="container reveal">
     <span class="sec-label">Sígueme en redes</span>
     <h2 class="sec-titulo"><span>@nic0llesaenz</span> en Instagram</h2>
-    <div class="instagram-grid" id="instagram-grid">
-      <!-- Se llena dinámicamente con JS -->
-    </div>
+    <div class="instagram-grid" id="instagram-grid"></div>
     <div style="text-align:center">
       <a href="https://www.instagram.com/nic0llesaenz/" target="_blank" rel="noopener noreferrer" class="instagram-link">📷 Seguir en Instagram · @nic0llesaenz</a>
     </div>
@@ -773,198 +750,22 @@ const CATEGORIAS=[
 
 /* ══════════════════════════════════════════════
    POSTS REALES DE INSTAGRAM @nic0llesaenz
-   Usando oEmbed API de Instagram (sin token)
 ══════════════════════════════════════════════ */
 const IG_POSTS = [
-  {
-    url: 'https://www.instagram.com/p/C1-sbuKMyQu/',
-    caption: '✨ Cadena 7 Chakras en hilo invisible y piedras naturales 🟣🔵⚪️🟢🟤🟡🔴',
-    hashtags: '#chakras #artesanal #equilibrioespiritual #piedraspreciosas',
-    date: '12 de enero, 2024',
-    likes: 38,
-    comments: 1
-  },
-  {
-    url: 'https://www.instagram.com/p/CmwdumOuZHp/',
-    caption: '🧵 Pulsera tejida punto de arroz en hilo encerado. Tobillera y muñeca. Envíos a toda Colombia 🐆',
-    hashtags: '#pulcerastejidas #arcoiris #artesanal #macrame #colombia',
-    date: 'Envíos Colombia 🇨🇴',
-    likes: 50,
-    comments: 1
-  },
-  {
-    url: 'https://www.instagram.com/p/C2m8ZNru8mn/',
-    caption: '🎒 Mi primera mochila tejida en crochet 🧶 Tejiendo concentración, los caminos son infinitos.',
-    hashtags: '#espiral #mochilas #crochet #caminos #tejidoamano',
-    date: '27 de enero, 2024',
-    likes: 40,
-    comments: 3
-  },
-  {
-    url: 'https://www.instagram.com/p/C9QaxP2vCl2/',
-    caption: '🌳 Nacieron estos árboles de la vida hechos por mis manos creadoras. Con piedras semipreciosas, paciencia y amor 🔮',
-    hashtags: '#macrame #arboldelavida #gemasnaturales #artesanias #colombia',
-    date: '11 de julio, 2024',
-    likes: 59,
-    comments: 2
-  }
+  {url:'https://www.instagram.com/p/C1-sbuKMyQu/',caption:'✨ Cadena 7 Chakras en hilo invisible y piedras naturales 🟣🔵⚪️🟢🟤🟡🔴',hashtags:'#chakras #artesanal #equilibrioespiritual #piedraspreciosas',date:'12 de enero, 2024',likes:38,comments:1},
+  {url:'https://www.instagram.com/p/CmwdumOuZHp/',caption:'🧵 Pulsera tejida punto de arroz en hilo encerado. Tobillera y muñeca. Envíos a toda Colombia 🐆',hashtags:'#pulcerastejidas #arcoiris #artesanal #macrame #colombia',date:'Envíos Colombia 🇨🇴',likes:50,comments:1},
+  {url:'https://www.instagram.com/p/C2m8ZNru8mn/',caption:'🎒 Mi primera mochila tejida en crochet 🧶 Tejiendo concentración, los caminos son infinitos.',hashtags:'#espiral #mochilas #crochet #caminos #tejidoamano',date:'27 de enero, 2024',likes:40,comments:3},
+  {url:'https://www.instagram.com/p/C9QaxP2vCl2/',caption:'🌳 Nacieron estos árboles de la vida hechos por mis manos creadoras. Con piedras semipreciosas, paciencia y amor 🔮',hashtags:'#macrame #arboldelavida #gemasnaturales #artesanias #colombia',date:'11 de julio, 2024',likes:59,comments:2}
 ];
 
-/* Función para cargar imagen via oEmbed de Instagram */
-async function fetchIgThumbnail(postUrl) {
-  try {
-    // Usar el endpoint de oEmbed de Instagram
-    const oembedUrl = `https://graph.facebook.com/v18.0/instagram_oembed?url=${encodeURIComponent(postUrl)}&maxwidth=400`;
-    const res = await fetch(oembedUrl);
-    if (res.ok) {
-      const data = await res.json();
-      return data.thumbnail_url || null;
-    }
-  } catch(e) {}
-  return null;
-}
-
-/* Construir las cards de Instagram */
-function buildInstagramCards() {
-  const grid = document.getElementById('instagram-grid');
-  grid.innerHTML = '';
-
-  IG_POSTS.forEach((post, i) => {
-    const card = document.createElement('div');
-    card.className = 'instagram-card reveal';
-    card.style.transitionDelay = (i * 0.1) + 's';
-
-    card.innerHTML = `
-      <div class="instagram-image" id="ig-img-${i}">
-        <div class="ig-skeleton" style="width:100%;height:100%;position:absolute;inset:0"></div>
-        <div class="ig-img-error" id="ig-err-${i}" style="display:none">
-          <span style="font-size:2rem">📷</span>
-          <span>Ver en Instagram</span>
-        </div>
-      </div>
-      <div class="instagram-overlay">
-        <span>❤️ ${post.likes}</span>
-        <span>💬 ${post.comments}</span>
-      </div>
-      <div class="instagram-info">
-        <p class="instagram-caption">${post.caption}</p>
-        <p class="instagram-hashtags">${post.hashtags}</p>
-        <p class="instagram-date">📅 ${post.date}</p>
-        <a href="${post.url}" target="_blank" rel="noopener noreferrer" class="instagram-view">
-          Ver publicación original →
-        </a>
-      </div>
-    `;
-
-    grid.appendChild(card);
-
-    // Intentar cargar imagen real via oEmbed, sino usar proxy
-    loadIgImage(i, post.url);
-  });
-
-  setupReveal();
-}
-
-async function loadIgImage(idx, postUrl) {
-  const container = document.getElementById(`ig-img-${idx}`);
-  const errorDiv = document.getElementById(`ig-err-${idx}`);
-  if (!container) return;
-
-  // Método 1: oEmbed directo (funciona sin token para posts públicos)
-  // Método 2: Proxy de imágenes de Instagram via URL pública
-  // Instagram bloquea iframes, así que usamos el thumbnail de oEmbed
-
-  // Extraer shortcode del URL
-  const match = postUrl.match(/\/p\/([A-Za-z0-9_-]+)/);
-  if (!match) { showIgFallback(idx, postUrl); return; }
-  const shortcode = match[1];
-
-  // URLs de thumbnail de Instagram (formatos conocidos)
-  const thumbnailUrls = [
-    `https://www.instagram.com/p/${shortcode}/media/?size=l`,
-    `https://instagram.com/p/${shortcode}/media/`,
-  ];
-
-  let loaded = false;
-  for (const src of thumbnailUrls) {
-    try {
-      const ok = await testImage(src);
-      if (ok) {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = `Publicación Instagram @nic0llesaenz`;
-        img.loading = 'lazy';
-        img.onerror = () => { if(!loaded) showIgFallback(idx, postUrl); };
-        img.onload = () => { loaded = true; };
-        // Quitar skeleton
-        container.querySelector('.ig-skeleton').remove();
-        container.appendChild(img);
-
-        // Overlay de likes
-        const overlay = container.nextElementSibling;
-        if(overlay && overlay.classList.contains('instagram-overlay')) {
-          container.appendChild(overlay.cloneNode(true));
-        }
-        return;
-      }
-    } catch(e) {}
-  }
-
-  // Si ningún método funcionó, mostrar fallback elegante
-  showIgFallback(idx, postUrl);
-}
-
-function testImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = src;
-    setTimeout(() => resolve(false), 3000);
-  });
-}
-
-function showIgFallback(idx, postUrl) {
-  const container = document.getElementById(`ig-img-${idx}`);
-  if (!container) return;
-  const skeleton = container.querySelector('.ig-skeleton');
-  if (skeleton) skeleton.remove();
-
-  // Fallback: botón bonito para ver en Instagram
-  container.style.background = 'linear-gradient(135deg,rgba(131,58,180,.3),rgba(253,29,29,.2),rgba(252,176,69,.15))';
-  container.innerHTML = `
-    <a href="${postUrl}" target="_blank" rel="noopener noreferrer"
-       style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-decoration:none;color:var(--crema)">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" style="opacity:.8">
-        <rect x="2" y="2" width="20" height="20" rx="5" stroke="#c9a227" stroke-width="1.5"/>
-        <circle cx="12" cy="12" r="4" stroke="#c9a227" stroke-width="1.5"/>
-        <circle cx="17.5" cy="6.5" r="1" fill="#c9a227"/>
-      </svg>
-      <span style="font-family:'Raleway',sans-serif;font-size:.72rem;color:var(--oro-suave);letter-spacing:.08em;text-align:center;padding:0 1rem">
-        Ver publicación<br/>en Instagram
-      </span>
-    </a>
-  `;
-}
-
-/* ══════════════════════════════════════════════
-   VARIABLES GLOBALES
-══════════════════════════════════════════════ */
-let carrito=[], productosData={}, chatOpen=false, chatHistory=[];
-
-/* ══════════════════════════════════════════════
-   HELPERS
-══════════════════════════════════════════════ */
+/* Funciones auxiliares */
 const formatCOP=v=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',minimumFractionDigits:0}).format(v);
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function escHtml(s){if(!s)return'';return s.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');}
 function sanitizeMd(s){return escHtml(s).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');}
 
-/* ══════════════════════════════════════════════
-   CARRITO
-══════════════════════════════════════════════ */
-function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
-function closeCart(){document.getElementById('cartPanel').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
+/* CARRITO */
+let carrito=[], productosData={};
 function saveCarrito(){try{localStorage.setItem('carrito_nicolle',JSON.stringify(carrito));}catch(e){}updateCartUI();}
 function updateCartUI(){
   const items=document.getElementById('cartItems'),count=document.getElementById('cartCount'),total=document.getElementById('totalAmount');
@@ -1002,10 +803,10 @@ async function procesarPago(){
     else showToast('❌ '+(d.error||'Intenta de nuevo'));
   }catch(e){showToast('⚠️ Error de conexión');}
 }
+function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
+function closeCart(){document.getElementById('cartPanel').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
 
-/* ══════════════════════════════════════════════
-   IMÁGENES DE PRODUCTOS
-══════════════════════════════════════════════ */
+/* IMÁGENES DE PRODUCTOS */
 async function loadImages(slug){try{const r=await fetch(`/api/images/${slug}`);const d=await r.json();if(d.success&&d.images.length)renderGallery(slug,d.images);}catch(e){}}
 function renderGallery(slug,images){
   const grid=document.getElementById(`gallery-${slug}`);if(!grid)return;
@@ -1046,9 +847,7 @@ async function handleFiles(slug,files){
   else showToast('⚠️ Error al subir');
 }
 
-/* ══════════════════════════════════════════════
-   BUILD CARDS DE PRODUCTOS
-══════════════════════════════════════════════ */
+/* BUILD CARDS */
 function buildCards(){
   const grid=document.getElementById('grid-servicios');grid.innerHTML='';
   CATEGORIAS.forEach((cat,i)=>{
@@ -1100,9 +899,7 @@ function buildCards(){
   setupReveal();
 }
 
-/* ══════════════════════════════════════════════
-   FILTROS
-══════════════════════════════════════════════ */
+/* FILTROS */
 document.getElementById('filterRow').addEventListener('click',e=>{
   const btn=e.target.closest('.filter-btn');if(!btn)return;
   document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
@@ -1110,18 +907,89 @@ document.getElementById('filterRow').addEventListener('click',e=>{
   document.querySelectorAll('.card').forEach(c=>{c.style.display=(f==='all'||c.dataset.cat===f)?'flex':'none';});
 });
 
-/* ══════════════════════════════════════════════
-   REVEAL SCROLL
-══════════════════════════════════════════════ */
+/* REVEAL */
 function setupReveal(){
   document.querySelectorAll('.reveal').forEach(el=>{
     new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.08}).observe(el);
   });
 }
 
-/* ══════════════════════════════════════════════
-   CHAT
-══════════════════════════════════════════════ */
+/* INSTAGRAM */
+async function testImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = src;
+    setTimeout(() => resolve(false), 3000);
+  });
+}
+function buildInstagramCards() {
+  const grid = document.getElementById('instagram-grid');
+  grid.innerHTML = '';
+  IG_POSTS.forEach((post, i) => {
+    const card = document.createElement('div');
+    card.className = 'instagram-card reveal';
+    card.style.transitionDelay = (i * 0.1) + 's';
+    card.innerHTML = `
+      <div class="instagram-image" id="ig-img-${i}">
+        <div class="ig-skeleton" style="width:100%;height:100%;position:absolute;inset:0"></div>
+        <div class="ig-img-error" id="ig-err-${i}" style="display:none">
+          <span style="font-size:2rem">📷</span>
+          <span>Ver en Instagram</span>
+        </div>
+      </div>
+      <div class="instagram-overlay">
+        <span>❤️ ${post.likes}</span>
+        <span>💬 ${post.comments}</span>
+      </div>
+      <div class="instagram-info">
+        <p class="instagram-caption">${post.caption}</p>
+        <p class="instagram-hashtags">${post.hashtags}</p>
+        <p class="instagram-date">📅 ${post.date}</p>
+        <a href="${post.url}" target="_blank" rel="noopener noreferrer" class="instagram-view">Ver publicación original →</a>
+      </div>
+    `;
+    grid.appendChild(card);
+    loadIgImage(i, post.url);
+  });
+  setupReveal();
+}
+async function loadIgImage(idx, postUrl) {
+  const container = document.getElementById(`ig-img-${idx}`);
+  const errorDiv = document.getElementById(`ig-err-${idx}`);
+  if (!container) return;
+  const match = postUrl.match(/\/p\/([A-Za-z0-9_-]+)/);
+  if (!match) { if(errorDiv) errorDiv.style.display='flex'; return; }
+  const shortcode = match[1];
+  const thumbnailUrls = [`https://www.instagram.com/p/${shortcode}/media/?size=l`];
+  let loaded = false;
+  for (const src of thumbnailUrls) {
+    try {
+      const ok = await testImage(src);
+      if (ok) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `Publicación Instagram @nic0llesaenz`;
+        img.loading = 'lazy';
+        img.onerror = () => { if(!loaded && errorDiv) errorDiv.style.display='flex'; };
+        img.onload = () => { loaded = true; };
+        const skeleton = container.querySelector('.ig-skeleton');
+        if(skeleton) skeleton.remove();
+        container.appendChild(img);
+        const overlay = container.nextElementSibling;
+        if(overlay && overlay.classList.contains('instagram-overlay')) {
+          container.appendChild(overlay.cloneNode(true));
+        }
+        return;
+      }
+    } catch(e) {}
+  }
+  if(errorDiv) errorDiv.style.display='flex';
+}
+
+/* CHAT */
+let chatOpen=false, chatHistory=[];
 function toggleChat(){
   chatOpen=!chatOpen;
   document.getElementById('chat-window').classList.toggle('open',chatOpen);
@@ -1153,9 +1021,7 @@ async function sendMsg(){
   }catch(e){showTyping(false);addMsg('⚠️ Error de conexión. WhatsApp: **301 596 7607**','bot');}
 }
 
-/* ══════════════════════════════════════════════
-   CURSOR
-══════════════════════════════════════════════ */
+/* CURSOR */
 const cursor=document.getElementById('cursor');
 document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';});
 document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap,.instagram-card').forEach(el=>{
@@ -1163,11 +1029,8 @@ document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wra
   el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
 });
 
-/* ══════════════════════════════════════════════
-   EVENTOS
-══════════════════════════════════════════════ */
+/* EVENTOS */
 document.getElementById('chat-sun').addEventListener('click',toggleChat);
-document.getElementById('chat-sun').addEventListener('keypress',e=>{if(e.key==='Enter'||e.key===' ')toggleChat();});
 document.getElementById('chat-send').addEventListener('click',sendMsg);
 document.getElementById('chat-input').addEventListener('keypress',e=>{if(e.key==='Enter')sendMsg();});
 document.querySelectorAll('.cq-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.getElementById('chat-input').value=btn.dataset.q;sendMsg();});});
@@ -1183,9 +1046,7 @@ document.getElementById('checkoutBtn').addEventListener('click',procesarPago);
 document.getElementById('lightbox-close').onclick=()=>document.getElementById('lightbox').classList.remove('show');
 document.getElementById('lightbox').onclick=e=>{if(e.target.id==='lightbox')document.getElementById('lightbox').classList.remove('show');};
 
-/* ══════════════════════════════════════════════
-   INIT
-══════════════════════════════════════════════ */
+/* INIT */
 try{const s=localStorage.getItem('carrito_nicolle');if(s)carrito=JSON.parse(s);}catch(e){}
 buildCards();
 buildInstagramCards();
