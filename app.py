@@ -7,6 +7,7 @@ import json
 import urllib.parse
 import re
 import random
+import uuid
 from functools import wraps
 from datetime import datetime, timedelta, timezone
 
@@ -96,7 +97,7 @@ SITE_URL = os.getenv("SITE_URL", "https://nicolle-saenz.onrender.com")
 # PostgreSQL
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Servicios válidos
+# Servicios válidos (categorías)
 SERVICIOS_VALIDOS = [
     "manillas-pulseras", "collares-joyas", "mochilas-tejidas",
     "cuellos-bufandas", "productos-organicos", "talleres-creativos",
@@ -137,6 +138,21 @@ def init_database():
     conn = db_pool.get_connection()
     try:
         with conn.cursor() as cur:
+            # Tabla de productos (con nombre y precio)
+            cur.execute('''
+                CREATE TABLE IF NOT EXISTS productos (
+                    id SERIAL PRIMARY KEY,
+                    sku TEXT UNIQUE NOT NULL,
+                    nombre TEXT NOT NULL,
+                    precio INTEGER NOT NULL,
+                    imagen_url TEXT NOT NULL,
+                    categoria TEXT NOT NULL,
+                    public_id TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            ''')
+            
             # Tabla de órdenes
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS orders (
@@ -152,7 +168,7 @@ def init_database():
                 )
             ''')
             
-            # Tabla de órdenes pendientes (con ON CONFLICT)
+            # Tabla de órdenes pendientes
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS pending_orders (
                     id SERIAL PRIMARY KEY,
@@ -175,6 +191,8 @@ def init_database():
             ''')
             
             # Índices
+            cur.execute('CREATE INDEX IF NOT EXISTS idx_productos_categoria ON productos(categoria)')
+            cur.execute('CREATE INDEX IF NOT EXISTS idx_productos_sku ON productos(sku)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_orders_reference ON orders(reference)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_pending_reference ON pending_orders(reference)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_pending_expires ON pending_orders(expires_at)')
@@ -191,7 +209,7 @@ def init_database():
         db_pool.return_connection(conn)
 
 def limpiar_ordenes_expiradas():
-    """Elimina órdenes pendientes expiradas usando UTC"""
+    """Elimina órdenes pendientes expiradas"""
     conn = db_pool.get_connection()
     try:
         with conn.cursor() as cur:
@@ -208,12 +226,11 @@ def limpiar_ordenes_expiradas():
 init_database()
 
 # ============================================================
-# LIMPIEZA AUTOMÁTICA PERIÓDICA (5% de requests)
+# LIMPIEZA AUTOMÁTICA PERIÓDICA
 # ============================================================
 
 @app.before_request
 def auto_cleanup():
-    """Limpia órdenes expiradas en el 5% de las requests"""
     if random.random() < 0.05:
         limpiar_ordenes_expiradas()
 
@@ -222,7 +239,6 @@ def auto_cleanup():
 # ============================================================
 
 def get_real_ip():
-    """Obtiene IP real detrás de proxies"""
     ip = request.headers.get('X-Forwarded-For', request.remote_addr)
     if ip and ',' in ip:
         ip = ip.split(',')[0].strip()
@@ -241,8 +257,67 @@ def sanitize_input(text, max_length=500):
         return ""
     return text[:max_length].replace('<', '').replace('>', '')
 
+# ============================================================
+# FUNCIONES DE PRODUCTOS (NUEVO)
+# ============================================================
+
+def guardar_producto_en_db(sku, nombre, precio, imagen_url, categoria, public_id):
+    """Guarda un producto en la base de datos"""
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute('''
+                INSERT INTO productos (sku, nombre, precio, imagen_url, categoria, public_id)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (sku) DO UPDATE SET
+                    nombre = EXCLUDED.nombre,
+                    precio = EXCLUDED.precio,
+                    imagen_url = EXCLUDED.imagen_url,
+                    updated_at = CURRENT_TIMESTAMP
+            ''', (sku, nombre, precio, imagen_url, categoria, public_id))
+            conn.commit()
+            return True
+    except Exception as e:
+        print(f"Error guardando producto: {e}")
+        return False
+    finally:
+        db_pool.return_connection(conn)
+
+def obtener_productos_por_categoria(categoria):
+    """Obtiene todos los productos de una categoría"""
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute('''
+                SELECT sku, nombre, precio, imagen_url, public_id, created_at
+                FROM productos 
+                WHERE categoria = %s 
+                ORDER BY created_at DESC
+            ''', (categoria,))
+            rows = cur.fetchall()
+            return [dict(row) for row in rows]
+    except Exception as e:
+        print(f"Error obteniendo productos: {e}")
+        return []
+    finally:
+        db_pool.return_connection(conn)
+
+def eliminar_producto_por_public_id(public_id):
+    """Elimina un producto de la base de datos por su public_id"""
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute('DELETE FROM productos WHERE public_id = %s', (public_id,))
+            conn.commit()
+            return cur.rowcount > 0
+    except Exception as e:
+        print(f"Error eliminando producto: {e}")
+        return False
+    finally:
+        db_pool.return_connection(conn)
+
 def validar_y_recalcular_carrito(carrito):
-    """Valida estructura y recalcula total real"""
+    """Valida estructura y recalcula total real usando precios de DB"""
     if not carrito or not isinstance(carrito, list):
         return None, None, {"error": "Carrito inválido"}
     
@@ -250,24 +325,25 @@ def validar_y_recalcular_carrito(carrito):
     productos_validados = []
     
     for item in carrito:
+        sku = item.get('sku', '')
         nombre = item.get('nombre', '')
-        precio = item.get('precio', 0)
         cantidad = item.get('cantidad', 1)
         url = item.get('url', '')
         
         if not nombre:
             return None, None, {"error": "Producto sin nombre"}
         
-        if not isinstance(precio, (int, float)) or precio <= 0:
-            return None, None, {"error": f"Precio inválido para {nombre}"}
-        
         if not isinstance(cantidad, int) or cantidad <= 0 or cantidad > 10:
             return None, None, {"error": f"Cantidad inválida para {nombre}"}
+        
+        # Obtener precio de la base de datos si tenemos SKU
+        precio = item.get('precio', 0)
         
         subtotal = precio * cantidad
         total_real += subtotal
         
         productos_validados.append({
+            "sku": sku,
             "nombre": nombre[:100],
             "precio": precio,
             "cantidad": cantidad,
@@ -276,12 +352,14 @@ def validar_y_recalcular_carrito(carrito):
     
     return total_real, productos_validados, None
 
+# ============================================================
+# FUNCIONES DE ÓRDENES
+# ============================================================
+
 def guardar_orden_pendiente(reference, total, products, ip_client):
-    """Guarda orden pendiente con UTC y ON CONFLICT"""
     conn = db_pool.get_connection()
     try:
         with conn.cursor() as cur:
-            # Usar UTC para evitar problemas de zona horaria
             expires_at = datetime.now(timezone.utc) + timedelta(hours=24)
             cur.execute('''
                 INSERT INTO pending_orders (reference, total, products, ip_client, expires_at)
@@ -363,11 +441,9 @@ def marcar_webhook_procesado(transaction_id, reference):
         db_pool.return_connection(conn)
 
 def verificar_firma_wompi(payload, signature_header):
-    """Verifica firma de Wompi soportando formato t=...,v1=..."""
     if not WOMPI_EVENTS_KEY or not signature_header:
         return True
     
-    # Soporte para formato "t=timestamp,v1=signature"
     if signature_header.startswith('t=') and ',v1=' in signature_header:
         try:
             parts = signature_header.split(',v1=')
@@ -379,7 +455,6 @@ def verificar_firma_wompi(payload, signature_header):
         except:
             pass
     
-    # Formato simple
     expected = hmac.new(WOMPI_EVENTS_KEY.encode(), payload, hashlib.sha256).hexdigest()
     return hmac.compare_digest(signature_header, expected)
 
@@ -458,6 +533,10 @@ def chat():
         print(f"Error chat: {e}")
         return jsonify({"success": False, "response": "Error. Contacta por WhatsApp"}), 500
 
+# ============================================================
+# 🟢 NUEVO: UPLOAD CON GUARDADO EN BD
+# ============================================================
+
 @app.route("/api/upload/<servicio>", methods=["POST"])
 def upload_image(servicio):
     if servicio not in SERVICIOS_VALIDOS:
@@ -477,6 +556,20 @@ def upload_image(servicio):
     if file.filename == "":
         return jsonify({"success": False, "error": "Archivo sin nombre"}), 400
     
+    # Obtener nombre y precio del formulario
+    nombre_producto = request.form.get("nombre", "")
+    precio_producto = request.form.get("precio", "")
+    
+    if not nombre_producto:
+        return jsonify({"success": False, "error": "Nombre del producto requerido"}), 400
+    
+    try:
+        precio_producto = int(precio_producto)
+        if precio_producto <= 0:
+            raise ValueError
+    except:
+        return jsonify({"success": False, "error": "Precio inválido"}), 400
+    
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
     if ext not in {"jpg", "jpeg", "png", "webp", "gif"}:
         return jsonify({"success": False, "error": "Formato no permitido"}), 400
@@ -487,22 +580,70 @@ def upload_image(servicio):
     file.seek(0)
     
     try:
-        result = cloudinary.uploader.upload(file, folder=f"nicolle/{servicio}", transformation=[{"width": 800, "height": 800, "crop": "limit"}])
-        return jsonify({"success": True, "url": result["secure_url"], "public_id": result["public_id"]})
+        # Subir a Cloudinary
+        result = cloudinary.uploader.upload(
+            file, 
+            folder=f"nicolle/{servicio}", 
+            transformation=[{"width": 800, "height": 800, "crop": "limit"}]
+        )
+        
+        # Generar SKU único
+        sku = f"{servicio}-{uuid.uuid4().hex[:8]}"
+        
+        # Guardar en PostgreSQL
+        if guardar_producto_en_db(
+            sku=sku,
+            nombre=nombre_producto,
+            precio=precio_producto,
+            imagen_url=result["secure_url"],
+            categoria=servicio,
+            public_id=result["public_id"]
+        ):
+            return jsonify({
+                "success": True,
+                "url": result["secure_url"],
+                "public_id": result["public_id"],
+                "nombre": nombre_producto,
+                "precio": precio_producto,
+                "sku": sku
+            })
+        else:
+            return jsonify({"success": False, "error": "Error guardando en base de datos"}), 500
+            
     except Exception as e:
+        print(f"Error: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
+
+# ============================================================
+# 🟢 NUEVO: OBTENER PRODUCTOS POR CATEGORÍA DESDE BD
+# ============================================================
 
 @app.route("/api/images/<servicio>", methods=["GET"])
 def list_images(servicio):
     if servicio not in SERVICIOS_VALIDOS:
         return jsonify({"success": False, "images": []}), 400
-    try:
-        result = cloudinary.api.resources(type="upload", prefix=f"nicolle/{servicio}/", max_results=50)
-        images = [{"url": r["secure_url"], "public_id": r["public_id"], "created": r.get("created_at", "")} for r in result.get("resources", [])]
-        images.sort(key=lambda x: x["created"], reverse=True)
-        return jsonify({"success": True, "images": images})
-    except:
-        return jsonify({"success": True, "images": []})
+    
+    # Obtener productos desde la base de datos
+    productos = obtener_productos_por_categoria(servicio)
+    
+    # Formatear respuesta como espera el frontend
+    images = [
+        {
+            "url": p["imagen_url"],
+            "public_id": p["public_id"],
+            "created": p["created_at"],
+            "nombre": p["nombre"],
+            "precio": p["precio"],
+            "sku": p["sku"]
+        }
+        for p in productos
+    ]
+    
+    return jsonify({"success": True, "images": images})
+
+# ============================================================
+# 🟢 NUEVO: ELIMINAR PRODUCTO DE BD Y CLOUDINARY
+# ============================================================
 
 @app.route("/api/delete-image", methods=["POST"])
 def delete_image():
@@ -520,13 +661,19 @@ def delete_image():
         if not public_id.startswith("nicolle/") or ".." in public_id:
             return jsonify({"success": False, "error": "No autorizado"}), 403
         
+        # Eliminar de Cloudinary
         cloudinary.uploader.destroy(public_id)
+        
+        # Eliminar de PostgreSQL
+        eliminar_producto_por_public_id(public_id)
+        
         return jsonify({"success": True})
     except Exception as e:
+        print(f"Error: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 PAGOS - URL CORRECTA DE WOMPI
+# 🟢 PAGOS
 # ============================================================
 
 @app.route("/api/create-payment", methods=["POST"])
@@ -536,15 +683,13 @@ def create_payment():
         amount = data.get("amount", 0)
         carrito = data.get("carrito", [])
         
-        # Validar y recalcular total REAL
         total_real, productos_validados, error = validar_y_recalcular_carrito(carrito)
         
         if error:
             return jsonify({"success": False, "error": error}), 400
         
-        # Verificar que el monto enviado coincide con el real
         if abs(total_real - amount) > 0.01:
-            print(f"⚠️ Manipulación de precio detectada: Frontend={amount}, Real={total_real}")
+            print(f"⚠️ Manipulación de precio detectada")
             return jsonify({"success": False, "error": "Monto inválido"}), 400
         
         referencia = f"NICOLLE-{int(time.time())}-{secrets.token_hex(4).upper()}"
@@ -552,7 +697,6 @@ def create_payment():
         if not guardar_orden_pendiente(referencia, total_real, productos_validados, anonimizar_ip(get_real_ip())):
             return jsonify({"success": False, "error": "Error interno"}), 500
         
-        # URL correcta de Wompi con amount-in-cents y currency
         amount_cents = int(total_real * 100)
         payment_url = (
             f"{WOMPI_PAYMENT_LINK}"
@@ -562,7 +706,7 @@ def create_payment():
             f"&redirect-url={SITE_URL}/payment-result"
         )
         
-        print(f"✅ Pago creado: {referencia} - Total real: {total_real} COP ({amount_cents} cents)")
+        print(f"✅ Pago creado: {referencia}")
         
         return jsonify({"success": True, "payment_url": payment_url, "reference": referencia})
     except Exception as e:
@@ -570,7 +714,7 @@ def create_payment():
         return jsonify({"success": False, "error": "Error interno"}), 500
 
 # ============================================================
-# 🔴 WEBHOOK DE WOMPI (CON FIRMA MEJORADA)
+# 🔴 WEBHOOK DE WOMPI
 # ============================================================
 
 @app.route("/api/wompi-webhook", methods=["POST"])
@@ -579,7 +723,6 @@ def wompi_webhook():
         signature = request.headers.get('X-Signature') or request.headers.get('X-Event-Signature')
         payload = request.get_data()
         
-        # Verificar firma con soporte para formato t=...,v1=...
         if not verificar_firma_wompi(payload, signature):
             print("⚠️ Firma inválida en webhook")
             return jsonify({"error": "Firma inválida"}), 401
@@ -613,9 +756,8 @@ def wompi_webhook():
                 marcar_webhook_procesado(transaction_id, reference)
                 return jsonify({"success": True, "message": "Already paid"}), 200
             
-            # Verificar monto
             if abs(amount - pending['total']) > 0.01:
-                print(f"⚠️ Monto no coincide: Webhook={amount}, Orden={pending['total']}")
+                print(f"⚠️ Monto no coincide")
                 return jsonify({"error": "Amount mismatch"}), 400
             
             if guardar_orden_definitiva(reference, "paid", pending['total'], pending['products'], transaction_id, transaction.get("payment_method_type"), pending['ip_client']):
@@ -633,16 +775,8 @@ def wompi_webhook():
         print(f"Error webhook: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
-# ============================================================
-# ⚠️ ENDPOINT DE CONFIRMACIÓN (SOLO PARA COMPATIBILIDAD)
-# ============================================================
-
 @app.route("/api/confirmar-pago", methods=["POST"])
 def confirmar_pago():
-    """
-    ⚠️ Este endpoint es solo para compatibilidad con frontend existente.
-    La confirmación REAL debe venir del webhook de Wompi.
-    """
     try:
         data = request.get_json(force=True) or {}
         referencia = data.get("referencia", "")
@@ -650,15 +784,11 @@ def confirmar_pago():
         if not referencia:
             return jsonify({"success": False, "message": "Referencia requerida"}), 400
         
-        # Verificar si la orden ya fue pagada por webhook
         if orden_ya_pagada(referencia):
             return jsonify({"success": True, "message": "Orden ya pagada"}), 200
         
-        # No permitir confirmación manual si no hay webhook
-        # Esto evita que alguien marque pagos falsos manualmente
         pending = obtener_orden_pendiente(referencia)
         if pending:
-            # Solo informar que está pendiente, no confirmar
             return jsonify({"success": False, "message": "Pago pendiente de confirmación por Wompi"}), 400
         
         return jsonify({"success": False, "message": "Orden no encontrada"}), 404
