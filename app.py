@@ -15,7 +15,6 @@ from logging.handlers import RotatingFileHandler
 import base64
 from threading import Lock
 import gzip
-from io import BytesIO
 from collections import defaultdict
 from contextlib import contextmanager
 import ipaddress
@@ -41,7 +40,6 @@ from sentry_sdk.integrations.flask import FlaskIntegration
 import psycopg2
 import psycopg2.extras
 from psycopg2.pool import SimpleConnectionPool
-from psycopg2.extras import Json
 from urllib3.util.retry import Retry
 from requests.adapters import HTTPAdapter
 
@@ -59,7 +57,6 @@ if SENTRY_DSN:
         traces_sample_rate=0.1,
         environment=os.getenv("ENV", "development")
     )
-    logger.info("Sentry inicializado")
 
 # ============================================================
 # CONFIGURACIÓN DE LOGGING ESTRUCTURADO
@@ -74,7 +71,6 @@ class StructuredLogger:
         
         handler = RotatingFileHandler('logs/seguridad.log', maxBytes=10000000, backupCount=5)
         
-        # Formato JSON para logs estructurados
         class JsonFormatter(logging.Formatter):
             def format(self, record):
                 log_entry = {
@@ -170,15 +166,15 @@ csrf.init_app(app)
 app.config.update(
     SESSION_COOKIE_SECURE=IS_PRODUCTION,
     SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE='Strict',  # Strict para máxima seguridad
+    SESSION_COOKIE_SAMESITE='Strict',
     PERMANENT_SESSION_LIFETIME=timedelta(hours=24),
-    MAX_CONTENT_LENGTH=10 * 1024 * 1024,  # 10MB
+    MAX_CONTENT_LENGTH=10 * 1024 * 1024,
     WTF_CSRF_ENABLED=IS_PRODUCTION,
     WTF_CSRF_SSL_STRICT=True,
     WTF_CSRF_TIME_LIMIT=3600
 )
 
-# Proxy Fix (para IP real detrás de proxies)
+# Proxy Fix
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 # Talisman - Headers de seguridad
@@ -216,12 +212,16 @@ else:
     app.config['CACHE_TYPE'] = 'simple'
 cache = Cache(app)
 
-# Rate limiting más estricto
+# ============================================================
+# RATE LIMITING - CORREGIDO (sin duplicar key_func)
+# ============================================================
+storage_uri = f"redis://{REDIS_URL}" if REDIS_URL else "memory://"
+
 limiter = Limiter(
-    app,
-    key_func=get_remote_address,
+    get_remote_address,  # Primer argumento = key_func
+    app=app,
     default_limits=["200 per day", "50 per hour"],
-    storage_uri=f"redis://{REDIS_URL}" if REDIS_URL else "memory://"
+    storage_uri=storage_uri
 )
 
 # Thread pool para tareas asíncronas
@@ -331,7 +331,7 @@ def init_database():
                 )
             ''')
             
-            # Tabla de webhooks procesados (prevenir replay)
+            # Tabla de webhooks procesados
             cur.execute('''
                 CREATE TABLE IF NOT EXISTS processed_webhooks (
                     transaction_id TEXT PRIMARY KEY,
@@ -340,18 +340,7 @@ def init_database():
                 )
             ''')
             
-            # Tabla de rate limiting tracking
-            cur.execute('''
-                CREATE TABLE IF NOT EXISTS rate_limit_tracking (
-                    ip TEXT,
-                    endpoint TEXT,
-                    count INTEGER DEFAULT 1,
-                    last_request TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    PRIMARY KEY (ip, endpoint)
-                )
-            ''')
-            
-            # Insertar productos iniciales si no existen
+            # Insertar productos iniciales
             productos_iniciales = [
                 ("manilla_cuarzo_rosa", "Manilla Cuarzo Rosa", 25000, 100),
                 ("manilla_ojito", "Manilla Ojo Turco", 20000, 100),
@@ -392,7 +381,6 @@ init_database()
 
 @cache.cached(timeout=300, key_prefix='catalogo')
 def get_catalogo_from_db():
-    """Obtiene catálogo desde PostgreSQL con cache Redis"""
     with db_pool.get_connection() as conn:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute('SELECT sku, nombre, precio, stock FROM productos')
@@ -400,10 +388,8 @@ def get_catalogo_from_db():
             return {row['sku']: {"nombre": row['nombre'], "precio": row['precio'], "stock": row['stock']} for row in rows}
 
 def actualizar_stock_con_lock(sku: str, cantidad: int) -> bool:
-    """Actualiza stock con FOR UPDATE (lock de fila) para prevenir race conditions"""
     with db_pool.get_connection() as conn:
         with conn.cursor() as cur:
-            # Lock de fila
             cur.execute('SELECT stock FROM productos WHERE sku = %s FOR UPDATE', (sku,))
             row = cur.fetchone()
             if not row:
@@ -412,7 +398,6 @@ def actualizar_stock_con_lock(sku: str, cantidad: int) -> bool:
             if stock_actual < cantidad:
                 return False
             cur.execute('UPDATE productos SET stock = stock - %s, updated_at = CURRENT_TIMESTAMP WHERE sku = %s', (cantidad, sku))
-            # Invalidar cache
             cache.delete('catalogo')
             return True
 
@@ -513,7 +498,6 @@ MAX_TOTAL_ITEMS = 50
 # ============================================================
 
 def validar_carrito(productos: List[Dict]) -> tuple:
-    """Valida carrito contra base de datos"""
     catalogo = get_catalogo_from_db()
     total = 0
     productos_validados = []
@@ -564,7 +548,7 @@ def validar_carrito(productos: List[Dict]) -> tuple:
     return total, productos_validados, None
 
 # ============================================================
-# VERIFICACIÓN DE WOMPI (IP + FIRMA + TIMESTAMP)
+# VERIFICACIÓN DE FIRMA DE WOMPI
 # ============================================================
 
 def verificar_firma_wompi(payload: bytes, signature_header: str, timestamp_header: str) -> bool:
@@ -742,7 +726,6 @@ def enviar_notificacion_whatsapp(reference: str, total: int, productos: List[Dic
         mensaje_codificado = urllib.parse.quote(mensaje)
         whatsapp_url = f"https://wa.me/{WHATSAPP_NUMBER}?text={mensaje_codificado}"
         
-        # Enviar asíncronamente
         executor.submit(requests.get, whatsapp_url, timeout=10)
         
         logger.info("Notificación WhatsApp enviada", extra={"reference": reference})
@@ -771,7 +754,6 @@ def serve_logo():
 
 @app.route("/api/health")
 def health():
-    # Verificar conexión a DB
     try:
         get_catalogo_from_db()
         db_status = "ok"
@@ -835,24 +817,19 @@ def upload_image(servicio):
     if file.filename == "":
         return jsonify({"success": False, "error": "Archivo sin nombre"}), 400
     
-    # Validar extensión
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
     if ext not in ALLOWED_EXTENSIONS:
         return jsonify({"success": False, "error": "Extensión no permitida"}), 400
     
-    # Validar MIME real
     if not validar_tipo_archivo(file):
         return jsonify({"success": False, "error": "Tipo de archivo no permitido"}), 400
     
-    # Validar tamaño
     if not validate_file_size(file, 10):
         return jsonify({"success": False, "error": "El archivo no puede superar los 10MB"}), 400
     
-    # Validar dimensiones
     if not validar_dimensiones_imagen(file):
         return jsonify({"success": False, "error": "La imagen es demasiado grande (máx 5000x5000)"}), 400
     
-    # Generar nombre seguro
     safe_filename = f"{uuid.uuid4().hex}.{ext}"
     
     result = cloudinary.uploader.upload(
@@ -875,7 +852,6 @@ def create_payment():
         if not carrito or not isinstance(carrito, list):
             return jsonify({"success": False, "error": "Carrito inválido"}), 400
         
-        # Validar carrito completo
         total_real, productos_validados, error = validar_carrito(carrito)
         
         if error:
@@ -886,11 +862,9 @@ def create_payment():
         
         referencia = f"NICOLLE-{uuid.uuid4().hex[:10].upper()}"
         
-        # Guardar orden pendiente
         if not guardar_orden_pendiente(referencia, total_real, productos_validados, anonimizar_ip(request.remote_addr)):
             return jsonify({"success": False, "error": "Error interno"}), 500
         
-        # NO enviar amount en URL - solo referencia
         payment_url = f"https://checkout.wompi.co/l/mRnWxa?reference={referencia}&return_url={SITE_URL}/payment-result"
         
         logger.info("Pago creado", extra={"reference": referencia, "total": total_real})
@@ -915,20 +889,16 @@ def wompi_webhook():
         amount = transaction_data.get("amount_in_cents", 0) / 100
         currency = transaction_data.get("currency", "COP")
         
-        # Validar referencia
         if not reference or not reference.startswith("NICOLLE-"):
             logger.warning("Referencia inválida en webhook", extra={"reference": reference})
             return jsonify({"error": "Invalid reference"}), 400
         
-        # Validar moneda
         if currency != "COP":
             logger.warning("Moneda inválida en webhook", extra={"currency": currency})
             return jsonify({"error": "Invalid currency"}), 400
         
-        # Calcular hash del payload para idempotencia
         payload_hash = hashlib.sha256(request.get_data()).hexdigest()
         
-        # Prevenir replay attack
         if webhook_ya_procesado(transaction_id, payload_hash):
             logger.info("Webhook duplicado ignorado", extra={"transaction_id": transaction_id})
             return jsonify({"success": True, "message": "Already processed"}), 200
@@ -940,24 +910,20 @@ def wompi_webhook():
                 logger.warning("Orden pendiente no encontrada", extra={"reference": reference})
                 return jsonify({"success": False, "error": "Order not found"}), 404
             
-            # Validar monto
             if abs(amount - orden_pendiente["total"]) > 0.01:
                 logger.error("MONTO NO COINCIDE", extra={"webhook_amount": amount, "order_amount": orden_pendiente["total"]})
                 return jsonify({"error": "Amount mismatch"}), 400
             
-            # Verificar que no esté ya pagada
             if orden_ya_pagada(reference):
                 logger.info("Orden ya estaba pagada", extra={"reference": reference})
                 marcar_webhook_procesado(transaction_id, payload_hash)
                 return jsonify({"success": True, "message": "Already paid"}), 200
             
-            # Actualizar stock con transacción
             for producto in orden_pendiente["products"]:
                 if not actualizar_stock_con_lock(producto["sku"], producto["cantidad"]):
                     logger.error("Error actualizando stock", extra={"sku": producto["sku"]})
                     return jsonify({"error": "Stock update failed"}), 500
             
-            # Guardar orden como pagada
             guardar_orden_definitiva(
                 reference=reference,
                 status="paid",
@@ -968,11 +934,9 @@ def wompi_webhook():
                 ip_client=orden_pendiente["ip_client"]
             )
             
-            # Eliminar orden pendiente
             eliminar_orden_pendiente(reference)
             marcar_webhook_procesado(transaction_id, payload_hash)
             
-            # Enviar notificación asíncrona
             executor.submit(enviar_notificacion_whatsapp, reference, orden_pendiente["total"], orden_pendiente["products"])
             
             logger.info("Pago confirmado", extra={"reference": reference, "transaction_id": transaction_id})
@@ -1009,7 +973,6 @@ def payment_status():
 @limiter.limit("100 per minute")
 @cache.cached(timeout=60)
 def get_catalogo_endpoint():
-    """Endpoint público para obtener catálogo"""
     catalogo = get_catalogo_from_db()
     public_catalogo = {sku: {"nombre": p["nombre"], "stock": p["stock"]} for sku, p in catalogo.items()}
     return jsonify({"success": True, "catalogo": public_catalogo})
