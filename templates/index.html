@@ -781,45 +781,117 @@ async function procesarPago(){
 function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
 function closeCart(){document.getElementById('cartPanel').classList.remove('open');document.getElementById('cartOverlay').classList.remove('open');}
 
-/* IMÁGENES DE PRODUCTOS */
-async function loadImages(slug){try{const r=await fetch(`/api/images/${slug}`);const d=await r.json();if(d.success&&d.images.length)renderGallery(slug,d.images);}catch(e){}}
+/* IMÁGENES DE PRODUCTOS - CORREGIDO PARA USAR DATOS DE BD */
+async function loadImages(slug){
+  try{
+    const r=await fetch(`/api/images/${slug}`);
+    const d=await r.json();
+    if(d.success&&d.images.length){
+      renderGallery(slug,d.images);
+    }
+  }catch(e){}
+}
+
 function renderGallery(slug,images){
-  const grid=document.getElementById(`gallery-${slug}`);if(!grid)return;
+  const grid=document.getElementById(`gallery-${slug}`);
+  if(!grid)return;
   grid.innerHTML='';
+  
   images.forEach(img=>{
     const url=img.url;
-    const datos=productosData[url]||{nombre:slug.replace(/-/g,' '),precio:25000};
-    const wrap=document.createElement('div');wrap.className='gallery-img-wrap';
-    wrap.innerHTML=`<img src="${url}" alt="${escHtml(slug)}" loading="lazy"/><button class="del-btn" data-pid="${escHtml(img.public_id)}" aria-label="Eliminar">✕</button><div class="producto-overlay">🛒 ${formatCOP(datos.precio)}</div>`;
-    wrap.querySelector('img').addEventListener('click',()=>{document.getElementById('lightbox-img').src=url;document.getElementById('lightbox-caption').textContent=slug.replace(/-/g,' ').toUpperCase();document.getElementById('lightbox').classList.add('show');});
+    // Usar datos del backend (nombre y precio vienen de BD)
+    const nombre = img.nombre || slug.replace(/-/g,' ');
+    const precio = img.precio || 25000;
+    
+    const wrap=document.createElement('div');
+    wrap.className='gallery-img-wrap';
+    wrap.innerHTML=`
+      <img src="${url}" alt="${escHtml(nombre)}" loading="lazy"/>
+      <button class="del-btn" data-pid="${escHtml(img.public_id)}" aria-label="Eliminar">✕</button>
+      <div class="producto-info" style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(4,13,30,.95));padding:6px 4px;font-size:.7rem;text-align:center;z-index:2">
+        <span style="color:#e8c84a;font-weight:bold">${escHtml(nombre)}</span> - ${formatCOP(precio)}
+      </div>
+      <div class="producto-overlay">🛒 ${formatCOP(precio)}</div>
+    `;
+    
+    wrap.querySelector('img').addEventListener('click',()=>{
+      document.getElementById('lightbox-img').src=url;
+      document.getElementById('lightbox-caption').textContent=nombre;
+      document.getElementById('lightbox').classList.add('show');
+    });
+    
     wrap.querySelector('.del-btn').addEventListener('click',async e=>{
       e.stopPropagation();
       const pwd=prompt('🔐 Contraseña de admin:');
       if(pwd!=='Nicolle2025'){showToast('🔐 Contraseña incorrecta');return;}
       if(confirm('¿Eliminar esta imagen?')){
-        try{const r=await fetch('/api/delete-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({public_id:img.public_id,password:pwd})});if((await r.json()).success){showToast('🗑️ Imagen eliminada');loadImages(slug);}else showToast('⚠️ Error');}
-        catch(e){showToast('⚠️ Error');}
+        try{
+          const r=await fetch('/api/delete-image',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({public_id:img.public_id,password:pwd})
+          });
+          if((await r.json()).success){
+            showToast('🗑️ Imagen eliminada');
+            loadImages(slug);
+          } else showToast('⚠️ Error');
+        } catch(e){showToast('⚠️ Error');}
       }
     });
-    wrap.querySelector('.producto-overlay').addEventListener('click',e=>{e.stopPropagation();const d=productosData[url]||{nombre:slug.replace(/-/g,' '),precio:25000};agregarAlCarrito(d.nombre,d.precio,url);});
+    
+    wrap.querySelector('.producto-overlay').addEventListener('click',(e)=>{
+      e.stopPropagation();
+      agregarAlCarrito(nombre,precio,url);
+    });
+    
     grid.appendChild(wrap);
   });
 }
+
+/* handleFiles - CORREGIDO: envía nombre y precio al servidor */
 async function handleFiles(slug,files){
   if(!files||!files.length)return;
   const pwd=prompt('🔐 Contraseña de admin para subir:');
   if(pwd!=='Nicolle2025'){showToast('🔐 Contraseña incorrecta');return;}
-  const nombre=prompt('📝 Nombre del producto:');if(!nombre)return;
-  const precioStr=prompt('💲 Precio del producto (COP):','25000');
+  const nombre=prompt('📝 NOMBRE del producto:');if(!nombre)return;
+  const precioStr=prompt('💲 PRECIO del producto (COP):','25000');
   if(!precioStr||isNaN(+precioStr)){showToast('❌ Precio inválido');return;}
+  
   const umsg=document.getElementById(`umsg-${slug}`);
   let done=0;
+  
   for(const file of Array.from(files).slice(0,10)){
-    const fd=new FormData();fd.append('file',file);fd.append('password',pwd);
-    try{const r=await fetch(`/api/upload/${slug}`,{method:'POST',body:fd});const d=await r.json();if(d.success){done++;productosData[d.url]={nombre,precio:+precioStr};}}catch(e){}
+    const fd=new FormData();
+    fd.append('file',file);
+    fd.append('password',pwd);
+    fd.append('nombre',nombre);
+    fd.append('precio',precioStr);
+    
+    try{
+      const r=await fetch(`/api/upload/${slug}`,{method:'POST',body:fd});
+      const d=await r.json();
+      if(d.success){
+        done++;
+        showToast(`✨ ${d.nombre || nombre} agregado (${formatCOP(d.precio || precioStr)})`);
+      } else {
+        showToast('❌ '+(d.error||'Error al subir'));
+      }
+    }catch(e){
+      showToast('⚠️ Error de red');
+    }
   }
-  if(done){if(umsg){umsg.textContent=`✓ ${done} foto(s)`;umsg.className='upload-msg show';setTimeout(()=>umsg.classList.remove('show'),3000);}showToast(`✨ ${done} imagen(es) subida(s)!`);loadImages(slug);}
-  else showToast('⚠️ Error al subir');
+  
+  if(done){
+    if(umsg){
+      umsg.textContent=`✓ ${done} foto(s) subida(s)`;
+      umsg.className='upload-msg show';
+      setTimeout(()=>umsg.classList.remove('show'),3000);
+    }
+    showToast(`✨ ${done} imagen(es) subida(s)!`);
+    loadImages(slug);
+  } else {
+    showToast('⚠️ Error al subir');
+  }
 }
 
 /* BUILD CARDS */
