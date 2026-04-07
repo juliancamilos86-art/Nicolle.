@@ -326,26 +326,9 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .testimonio-autor{color:var(--oro-claro);font-weight:400;font-size:.76rem;font-family:'Raleway',sans-serif;letter-spacing:.08em}
 
 /* ═══════════════════════════════════
-   INSTAGRAM
+   INSTAGRAM - FEED REAL CON ELFSIGHT
 ═══════════════════════════════════ */
 #instagram{background:var(--azul);text-align:center}
-.instagram-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.8rem;margin-top:2.2rem;text-align:left}
-.instagram-card{background:rgba(10,24,48,.85);border:1px solid rgba(201,162,39,.18);border-radius:22px;overflow:hidden;transition:transform .35s,box-shadow .35s,border-color .35s;position:relative}
-.instagram-card:hover{transform:translateY(-8px);border-color:rgba(201,162,39,.5);box-shadow:0 28px 50px rgba(0,0,0,.55),0 0 40px rgba(201,162,39,.07)}
-.ig-skeleton{animation:shimmer 1.8s infinite linear;background:linear-gradient(90deg,rgba(201,162,39,.04) 25%,rgba(201,162,39,.12) 50%,rgba(201,162,39,.04) 75%);background-size:200% 100%}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.instagram-image{position:relative;overflow:hidden;aspect-ratio:1;background:rgba(7,21,40,.9)}
-.instagram-image img{width:100%;height:100%;object-fit:cover;transition:transform .55s;display:block}
-.instagram-card:hover .instagram-image img{transform:scale(1.07)}
-.instagram-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(4,13,30,.85));display:flex;align-items:flex-end;padding:1rem;gap:1.2rem;color:#fff;font-size:.82rem;opacity:0;transition:opacity .3s;font-family:'Raleway',sans-serif}
-.instagram-card:hover .instagram-overlay{opacity:1}
-.instagram-info{padding:1.1rem 1.2rem 1rem}
-.instagram-caption{font-size:.86rem;line-height:1.6;color:var(--crema);margin-bottom:.5rem;font-style:italic}
-.instagram-hashtags{font-size:.7rem;color:var(--oro-suave);opacity:.65;margin-bottom:.45rem;font-family:'Raleway',sans-serif}
-.instagram-date{font-size:.65rem;color:var(--oro);font-family:'Raleway',sans-serif;margin-bottom:.7rem;letter-spacing:.04em}
-.instagram-view{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--oro-claro);text-decoration:none;font-family:'Raleway',sans-serif;transition:color .2s,gap .2s;letter-spacing:.05em;border:1px solid rgba(201,162,39,.2);padding:.3rem .8rem;border-radius:20px}
-.instagram-view:hover{color:var(--oro);border-color:var(--oro);gap:.6rem}
-.ig-img-error{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:rgba(4,13,30,.95);color:var(--oro-suave);font-family:'Raleway',sans-serif;font-size:.72rem;text-align:center;padding:1rem}
 .instagram-link{display:inline-flex;align-items:center;gap:.8rem;margin-top:2.2rem;padding:.85rem 2.4rem;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;border-radius:40px;text-decoration:none;font-family:'Raleway',sans-serif;font-weight:500;font-size:.78rem;transition:transform .2s,box-shadow .2s}
 .instagram-link:hover{transform:scale(1.05);box-shadow:0 8px 30px rgba(253,29,29,.3)}
 
@@ -400,7 +383,6 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   .nav-links a{font-size:.6rem}
   section{padding:4rem 1rem}
   .cart-panel{width:100%;max-width:100%}
-  .instagram-grid{grid-template-columns:1fr}
   .testimonios-grid{grid-template-columns:1fr}
   .hero-stats{gap:1.5rem}
   #chat-window{width:calc(100vw - 48px)}
@@ -457,10 +439,9 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <span id="cartCount">0</span>
 </div>
 
-<!-- ═══ CHAT – SOL CON ESPIRAL (exactamente igual al original) ═══ -->
+<!-- ═══ CHAT – SOL CON ESPIRAL ═══ -->
 <div id="chat-container">
   <div id="chat-sun" role="button" aria-label="Abrir chat" tabindex="0">
-    <!-- Rayos del sol girando -->
     <svg class="sun-rays-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="32" r="19" fill="none" stroke="#c9a227" stroke-width="1.4" opacity=".55"/>
       <circle cx="32" cy="32" r="11" fill="none" stroke="#c9a227" stroke-width="1" opacity=".4"/>
@@ -473,9 +454,7 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
       <line x1="53" y1="11" x2="45" y2="19" stroke="#c9a227" stroke-width="2"/>
       <line x1="19" y1="45" x2="11" y2="53" stroke="#c9a227" stroke-width="2"/>
     </svg>
-    <!-- Núcleo dorado -->
     <div class="sun-core"></div>
-    <!-- ESPIRAL: emoji en el centro (igual al original) -->
     <div class="sun-emoji">🌀</div>
     <div class="sun-tip">Asistente de Nicolle ✨</div>
   </div>
@@ -653,13 +632,16 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   </div>
 </section>
 
-<!-- INSTAGRAM -->
+<!-- ═══ INSTAGRAM - FEED REAL CON ELFSIGHT (reemplaza el anterior) ═══ -->
 <section id="instagram">
   <div class="container reveal">
     <span class="sec-label">Sígueme en redes</span>
     <h2 class="sec-titulo"><span>@nic0llesaenz</span> en Instagram</h2>
-    <div class="instagram-grid" id="instagram-grid"></div>
-    <div style="text-align:center">
+    
+    <!-- WIDGET DE ELFSIGHT - Instagram Feed REAL -->
+    <div class="elfsight-app-33cad466-b499-46a9-a60d-bede587b37cb" data-elfsight-app-lazy></div>
+    
+    <div style="text-align:center; margin-top: 2rem;">
       <a href="https://www.instagram.com/nic0llesaenz/" target="_blank" rel="noopener noreferrer" class="instagram-link">📷 Seguir en Instagram · @nic0llesaenz</a>
     </div>
   </div>
@@ -733,6 +715,9 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <p>Hecho con ✨ y amor artesanal por <strong style="color:var(--oro)">Nicolle Sáenz</strong><br/>Madrid, Cundinamarca · Colombia · 2025<br/><span style="font-size:.63rem;opacity:.45">"Tejiendo territorio, tejiendo identidad"</span></p>
 </footer>
 
+<!-- ELFSIGHT SCRIPT - necesario para el widget de Instagram -->
+<script src="https://elfsightcdn.com/platform.js" async></script>
+
 <script>
 /* ══════════════════════════════════════════════
    DATOS DE CATEGORÍAS
@@ -746,16 +731,6 @@ const CATEGORIAS=[
   {slug:'talleres-creativos',icon:'✨',title:'Talleres Creativos',desc:'Para niños y adultos. Aprende macramé y crochet con Nicolle.',price:'Consultar'},
   {slug:'piedras-cristales',icon:'💎',title:'Piedras & Cristales',desc:'Cuarzos, esmeraldas, piedras preciosas, dijes únicos.',price:'Desde $20.000'},
   {slug:'disenos-personalizados',icon:'🎨',title:'Diseños Personalizados',desc:'Tu historia tejida a mano. Piezas únicas creadas especialmente para ti.',price:'A convenir'}
-];
-
-/* ══════════════════════════════════════════════
-   POSTS REALES DE INSTAGRAM @nic0llesaenz
-══════════════════════════════════════════════ */
-const IG_POSTS = [
-  {url:'https://www.instagram.com/p/C1-sbuKMyQu/',caption:'✨ Cadena 7 Chakras en hilo invisible y piedras naturales 🟣🔵⚪️🟢🟤🟡🔴',hashtags:'#chakras #artesanal #equilibrioespiritual #piedraspreciosas',date:'12 de enero, 2024',likes:38,comments:1},
-  {url:'https://www.instagram.com/p/CmwdumOuZHp/',caption:'🧵 Pulsera tejida punto de arroz en hilo encerado. Tobillera y muñeca. Envíos a toda Colombia 🐆',hashtags:'#pulcerastejidas #arcoiris #artesanal #macrame #colombia',date:'Envíos Colombia 🇨🇴',likes:50,comments:1},
-  {url:'https://www.instagram.com/p/C2m8ZNru8mn/',caption:'🎒 Mi primera mochila tejida en crochet 🧶 Tejiendo concentración, los caminos son infinitos.',hashtags:'#espiral #mochilas #crochet #caminos #tejidoamano',date:'27 de enero, 2024',likes:40,comments:3},
-  {url:'https://www.instagram.com/p/C9QaxP2vCl2/',caption:'🌳 Nacieron estos árboles de la vida hechos por mis manos creadoras. Con piedras semipreciosas, paciencia y amor 🔮',hashtags:'#macrame #arboldelavida #gemasnaturales #artesanias #colombia',date:'11 de julio, 2024',likes:59,comments:2}
 ];
 
 /* Funciones auxiliares */
@@ -914,80 +889,6 @@ function setupReveal(){
   });
 }
 
-/* INSTAGRAM */
-async function testImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = src;
-    setTimeout(() => resolve(false), 3000);
-  });
-}
-function buildInstagramCards() {
-  const grid = document.getElementById('instagram-grid');
-  grid.innerHTML = '';
-  IG_POSTS.forEach((post, i) => {
-    const card = document.createElement('div');
-    card.className = 'instagram-card reveal';
-    card.style.transitionDelay = (i * 0.1) + 's';
-    card.innerHTML = `
-      <div class="instagram-image" id="ig-img-${i}">
-        <div class="ig-skeleton" style="width:100%;height:100%;position:absolute;inset:0"></div>
-        <div class="ig-img-error" id="ig-err-${i}" style="display:none">
-          <span style="font-size:2rem">📷</span>
-          <span>Ver en Instagram</span>
-        </div>
-      </div>
-      <div class="instagram-overlay">
-        <span>❤️ ${post.likes}</span>
-        <span>💬 ${post.comments}</span>
-      </div>
-      <div class="instagram-info">
-        <p class="instagram-caption">${post.caption}</p>
-        <p class="instagram-hashtags">${post.hashtags}</p>
-        <p class="instagram-date">📅 ${post.date}</p>
-        <a href="${post.url}" target="_blank" rel="noopener noreferrer" class="instagram-view">Ver publicación original →</a>
-      </div>
-    `;
-    grid.appendChild(card);
-    loadIgImage(i, post.url);
-  });
-  setupReveal();
-}
-async function loadIgImage(idx, postUrl) {
-  const container = document.getElementById(`ig-img-${idx}`);
-  const errorDiv = document.getElementById(`ig-err-${idx}`);
-  if (!container) return;
-  const match = postUrl.match(/\/p\/([A-Za-z0-9_-]+)/);
-  if (!match) { if(errorDiv) errorDiv.style.display='flex'; return; }
-  const shortcode = match[1];
-  const thumbnailUrls = [`https://www.instagram.com/p/${shortcode}/media/?size=l`];
-  let loaded = false;
-  for (const src of thumbnailUrls) {
-    try {
-      const ok = await testImage(src);
-      if (ok) {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = `Publicación Instagram @nic0llesaenz`;
-        img.loading = 'lazy';
-        img.onerror = () => { if(!loaded && errorDiv) errorDiv.style.display='flex'; };
-        img.onload = () => { loaded = true; };
-        const skeleton = container.querySelector('.ig-skeleton');
-        if(skeleton) skeleton.remove();
-        container.appendChild(img);
-        const overlay = container.nextElementSibling;
-        if(overlay && overlay.classList.contains('instagram-overlay')) {
-          container.appendChild(overlay.cloneNode(true));
-        }
-        return;
-      }
-    } catch(e) {}
-  }
-  if(errorDiv) errorDiv.style.display='flex';
-}
-
 /* CHAT */
 let chatOpen=false, chatHistory=[];
 function toggleChat(){
@@ -1024,7 +925,7 @@ async function sendMsg(){
 /* CURSOR */
 const cursor=document.getElementById('cursor');
 document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';});
-document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap,.instagram-card').forEach(el=>{
+document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap').forEach(el=>{
   el.addEventListener('mouseenter',()=>cursor.classList.add('big'));
   el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
 });
@@ -1049,7 +950,6 @@ document.getElementById('lightbox').onclick=e=>{if(e.target.id==='lightbox')docu
 /* INIT */
 try{const s=localStorage.getItem('carrito_nicolle');if(s)carrito=JSON.parse(s);}catch(e){}
 buildCards();
-buildInstagramCards();
 updateCartUI();
 sendWelcome();
 </script>
