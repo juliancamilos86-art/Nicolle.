@@ -329,10 +329,7 @@ section{position:relative;z-index:1;padding:6rem 1.5rem}
 .del-btn{position:absolute;top:5px;left:5px;background:rgba(220,30,30,.9);border:none;border-radius:6px;width:22px;height:22px;color:#fff;font-size:.6rem;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:4}
 .gallery-img-wrap:hover .del-btn{display:flex}
 
-/* ─── Botón Agregar al Carrito grande abajo de la card ─── */
-.card-cart-btn{margin:0 1.2rem 1.2rem;padding:.75rem 1rem;background:linear-gradient(135deg,rgba(201,162,39,.18),rgba(201,162,39,.06));border:1px solid rgba(201,162,39,.35);border-radius:12px;color:var(--oro-claro);font-family:'Raleway',sans-serif;font-size:.76rem;font-weight:600;letter-spacing:.08em;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:.5rem}
-.card-cart-btn:hover{background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);border-color:var(--oro);transform:translateY(-2px);box-shadow:0 6px 24px rgba(201,162,39,.35)}
-.card-cart-btn:active{transform:translateY(0)}
+
 
 .gallery-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
 .card-upload{padding:.7rem 1.2rem 1.2rem;display:flex;justify-content:center;align-items:center;gap:.8rem}
@@ -945,15 +942,20 @@ function agregarAlCarrito(nombre,precio,url,icon=''){
 function vaciarCarrito(){if(carrito.length&&confirm('¿Vaciar todo el carrito?')){carrito=[];saveCarrito();showToast('🧹 Carrito vaciado');}}
 
 async function procesarPago(){
-  if(!carrito.length){showToast('🛒 Tu carrito está vacío');return;}
+  if(!carrito.length){showToast("🛒 Tu carrito está vacío");return;}
   const total=carrito.reduce((s,i)=>s+i.precio*i.cantidad,0);
-  showToast('💳 Redirigiendo a la pasarela de pagos...');
+  const totalCentavos=total*100;
+  showToast("💳 Redirigiendo a la pasarela de pagos...");
   try{
-    const r=await fetch('/api/create-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:total,carrito})});
+    const r=await fetch("/api/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:total,amount_in_cents:totalCentavos,carrito})});
     const d=await r.json();
-    if(d.success&&d.payment_url){window.location.href=d.payment_url;}
-    else showToast('❌ '+(d.error||'Intenta de nuevo'),'error');
-  }catch(e){showToast('⚠️ Error de conexión','error');}
+    if(d.success&&d.payment_url){
+      let url=d.payment_url;
+      try{const u=new URL(url);const ap=u.searchParams.get("amount-in-cents");if(!ap||ap==="0"||+ap===0){u.searchParams.set("amount-in-cents",String(totalCentavos));url=u.toString();}}
+      catch(e){}
+      window.location.href=url;
+    } else showToast("❌ "+(d.error||"Intenta de nuevo"),"error");
+  }catch(e){showToast("⚠️ Error de conexión","error");}
 }
 
 function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
@@ -1078,9 +1080,7 @@ function buildCards(){
           </div>
         </div>
       </div>
-      <button class="card-cart-btn" data-slug="${cat.slug}" data-price="${cat.defaultPrice}" data-name="${cat.title}">
-        ${cat.icon} Agregar al Carrito · ${cat.price}
-      </button>
+
       <div class="card-upload">
         <div class="upload-zone" id="uz-${cat.slug}">
           <input type="file" accept="image/*" multiple id="inp-${cat.slug}" aria-label="Subir imagen"/>
@@ -1093,11 +1093,6 @@ function buildCards(){
       </div>`;
     
     grid.appendChild(card);
-    
-    // Botón carrito de la card
-    card.querySelector('.card-cart-btn').addEventListener('click',()=>{
-      agregarAlCarrito(cat.title,cat.defaultPrice,'',cat.icon);
-    });
     
     // Upload
     const uz=card.querySelector('.upload-zone');
@@ -1162,7 +1157,7 @@ async function sendMsg(){
 /* ══════ CURSOR ══════ */
 const cursor=document.getElementById('cursor');
 document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';});
-document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap,.btn-add-cart,.card-cart-btn').forEach(el=>{
+document.querySelectorAll('a,button,.card,#chat-sun,.cart-float,.gallery-img-wrap,.btn-add-cart').forEach(el=>{
   el.addEventListener('mouseenter',()=>cursor.classList.add('big'));
   el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));
 });
