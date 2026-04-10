@@ -673,8 +673,38 @@ def delete_image():
         return jsonify({"success": False, "error": str(e)}), 500
 
 # ============================================================
-# 🟢 PAGOS
+# 🟢 PAGOS - CONSTRUCCIÓN CORRECTA DE URL DE WOMPI
 # ============================================================
+
+def construir_url_wompi(base_link, amount_in_cents, reference, redirect_url):
+    """
+    Construye la URL de Wompi inyectando amount-in-cents correctamente,
+    sin importar si el link base ya tiene '?' u otros parámetros.
+    Esto asegura que Wompi reciba el monto en centavos (ej: 25000 COP → 2500000)
+    """
+    parsed = urllib.parse.urlparse(base_link)
+    
+    # Parámetros que necesita Wompi
+    params = {
+        "amount-in-cents": str(int(amount_in_cents)),  # Aseguramos entero
+        "currency": "COP",
+        "reference": reference,
+        "redirect-url": redirect_url,
+    }
+    
+    # Construir query string codificada
+    query_string = "&".join(
+        f"{urllib.parse.quote(k, safe='')}={urllib.parse.quote(str(v), safe='')}"
+        for k, v in params.items()
+    )
+    
+    # Reconstruir URL completa sin duplicar '?'
+    final_url = urllib.parse.urlunparse((
+        parsed.scheme, parsed.netloc, parsed.path,
+        parsed.params, query_string, parsed.fragment
+    ))
+    
+    return final_url
 
 @app.route("/api/create-payment", methods=["POST"])
 def create_payment():
@@ -697,16 +727,20 @@ def create_payment():
         if not guardar_orden_pendiente(referencia, total_real, productos_validados, anonimizar_ip(get_real_ip())):
             return jsonify({"success": False, "error": "Error interno"}), 500
         
-        amount_cents = int(total_real * 100)
-        payment_url = (
-            f"{WOMPI_PAYMENT_LINK}"
-            f"?amount-in-cents={amount_cents}"
-            f"&currency=COP"
-            f"&reference={referencia}"
-            f"&redirect-url={SITE_URL}/payment-result"
+        # Convertir a centavos (Wompi trabaja en centavos de la moneda local)
+        # Ejemplo: $25.000 COP → 2.500.000 centavos
+        amount_cents = int(total_real) * 100
+        
+        # Usar la función que construye la URL correctamente
+        payment_url = construir_url_wompi(
+            base_link=WOMPI_PAYMENT_LINK,
+            amount_in_cents=amount_cents,
+            reference=referencia,
+            redirect_url=f"{SITE_URL}/payment-result"
         )
         
-        print(f"✅ Pago creado: {referencia}")
+        print(f"✅ Pago creado: {referencia} | Total: ${total_real:,.0f} COP | {amount_cents} centavos")
+        print(f"🔗 URL Wompi generada: {payment_url}")
         
         return jsonify({"success": True, "payment_url": payment_url, "reference": referencia})
     except Exception as e:
