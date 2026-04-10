@@ -942,20 +942,21 @@ function agregarAlCarrito(nombre,precio,url,icon=''){
 function vaciarCarrito(){if(carrito.length&&confirm('¿Vaciar todo el carrito?')){carrito=[];saveCarrito();showToast('🧹 Carrito vaciado');}}
 
 async function procesarPago(){
-  if(!carrito.length){showToast("🛒 Tu carrito está vacío");return;}
+  if(!carrito.length){showToast('🛒 Tu carrito está vacío');return;}
   const total=carrito.reduce((s,i)=>s+i.precio*i.cantidad,0);
-  const totalCentavos=total*100;
-  showToast("💳 Redirigiendo a la pasarela de pagos...");
+  showToast('💳 Redirigiendo a la pasarela de pagos...');
   try{
-    const r=await fetch("/api/create-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:total,amount_in_cents:totalCentavos,carrito})});
+    const r=await fetch('/api/create-payment',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({amount:total,carrito})
+    });
     const d=await r.json();
     if(d.success&&d.payment_url){
-      let url=d.payment_url;
-      try{const u=new URL(url);const ap=u.searchParams.get("amount-in-cents");if(!ap||ap==="0"||+ap===0){u.searchParams.set("amount-in-cents",String(totalCentavos));url=u.toString();}}
-      catch(e){}
-      window.location.href=url;
-    } else showToast("❌ "+(d.error||"Intenta de nuevo"),"error");
-  }catch(e){showToast("⚠️ Error de conexión","error");}
+      // El backend construye la URL con el monto correcto usando /p/ de Wompi
+      window.location.href=d.payment_url;
+    } else showToast('❌ '+(d.error||'Intenta de nuevo'),'error');
+  }catch(e){showToast('⚠️ Error de conexión','error');}
 }
 
 function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('cartOverlay').classList.add('open');}
