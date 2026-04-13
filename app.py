@@ -345,7 +345,11 @@ Responde en español, cálido y breve (máx 2-3 párrafos). Usa emojis."""
 # ============================================================
 @app.route("/")
 def index(): return render_template("index.html")
-
+    
+@app.route("/landing")
+def landing():
+    return send_file("landing.html")
+    
 @app.route('/logo.jpeg')
 def serve_logo(): return send_file('logo.jpeg', mimetype='image/jpeg')
 
