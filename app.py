@@ -57,7 +57,7 @@ cloudinary.config(
 )
 
 UPLOAD_PASSWORD = os.getenv("UPLOAD_PASSWORD")
-PASSWORD_SALT = os.getenv("PASSWORD_SALT", secrets.token_hex(32))
+PASSWORD_SALT = os.getenv("PASSWORD_SALT")
 PASSWORD_HASH = hashlib.pbkdf2_hmac(
     'sha256', UPLOAD_PASSWORD.encode(), PASSWORD_SALT.encode(), 100000
 ).hex()
