@@ -1010,51 +1010,102 @@ function renderGallery(slug,images){
       agregarAlCarrito(nombre,precio,url,cat?cat.icon:'🪬');
     });
     
-    // Eliminar
-    wrap.querySelector('.del-btn').addEventListener('click',async e=>{
-      e.stopPropagation();
-      const pwd=prompt('🔐 Contraseña de admin:');
-      if(pwd!=='Nicolle2025'){showToast('🔐 Contraseña incorrecta','error');return;}
-      if(confirm('¿Eliminar esta imagen?')){
-        try{
-          const r=await fetch('/api/delete-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({public_id:img.public_id,password:pwd})});
-          if((await r.json()).success){showToast('🗑️ Imagen eliminada');loadImages(slug);}
-          else showToast('⚠️ Error','error');
-        }catch(e){showToast('⚠️ Error','error');}
+   // Eliminar
+wrap.querySelector('.del-btn').addEventListener('click', async e => {
+  e.stopPropagation();
+
+  const pwd = prompt('🔐 Contraseña de admin:');
+  if (!pwd) return;
+
+  if (confirm('¿Eliminar esta imagen?')) {
+    try {
+      const r = await fetch('/api/delete-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          public_id: img.public_id,
+          password: pwd
+        })
+      });
+
+      const res = await r.json();
+
+      if (res.success) {
+        showToast('🗑️ Imagen eliminada');
+        loadImages(slug);
+      } else {
+        // 🔥 muestra error real del backend
+        showToast(res.error || '🔐 Contraseña incorrecta', 'error');
       }
-    });
-    
-    grid.appendChild(wrap);
-  });
+
+    } catch (e) {
+      showToast('⚠️ Error de conexión', 'error');
+    }
+  }
+});
+
+grid.appendChild(wrap);
+});
 }
 
 /* ══════ UPLOAD ══════ */
-async function handleFiles(slug,files){
-  if(!files||!files.length)return;
-  const pwd=prompt('🔐 Contraseña de admin para subir:');
-  if(pwd!=='Nicolle2025'){showToast('🔐 Contraseña incorrecta','error');return;}
-  const nombre=prompt('📝 NOMBRE del producto:');if(!nombre)return;
-  const precioStr=prompt('💲 PRECIO del producto (COP):','25000');
-  if(!precioStr||isNaN(+precioStr)){showToast('❌ Precio inválido','error');return;}
-  const umsg=document.getElementById(`umsg-${slug}`);
-  let done=0;
-  for(const file of Array.from(files).slice(0,10)){
-    const fd=new FormData();
-    fd.append('file',file);fd.append('password',pwd);
-    fd.append('nombre',nombre);fd.append('precio',precioStr);
-    try{
-      const r=await fetch(`/api/upload/${slug}`,{method:'POST',body:fd});
-      const d=await r.json();
-      if(d.success){done++;showToast(`✨ ${d.nombre||nombre} agregado`,'success');}
-      else showToast('❌ '+(d.error||'Error al subir'),'error');
-    }catch(e){showToast('⚠️ Error de red','error');}
+async function handleFiles(slug, files) {
+  if (!files || !files.length) return;
+
+  const pwd = prompt('🔐 Contraseña de admin para subir:');
+  if (!pwd) return;
+
+  const nombre = prompt('📝 NOMBRE del producto:');
+  if (!nombre) return;
+
+  const precioStr = prompt('💲 PRECIO del producto (COP):', '25000');
+  if (!precioStr || isNaN(+precioStr)) {
+    showToast('❌ Precio inválido', 'error');
+    return;
   }
-  if(done){
-    if(umsg){umsg.textContent=`✓ ${done} foto(s) subida(s)`;umsg.className='upload-msg show';setTimeout(()=>umsg.classList.remove('show'),3000);}
+
+  const umsg = document.getElementById(`umsg-${slug}`);
+  let done = 0;
+
+  for (const file of Array.from(files).slice(0, 10)) {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('password', pwd);
+    fd.append('nombre', nombre);
+    fd.append('precio', precioStr);
+
+    try {
+      const r = await fetch(`/api/upload/${slug}`, {
+        method: 'POST',
+        body: fd
+      });
+
+      const d = await r.json();
+
+      if (d.success) {
+        done++;
+        showToast(`✨ ${d.nombre || nombre} agregado`, 'success');
+      } else {
+        // 🔥 muestra error real del backend
+        showToast('❌ ' + (d.error || 'Error al subir'), 'error');
+      }
+
+    } catch (e) {
+      showToast('⚠️ Error de red', 'error');
+    }
+  }
+
+  if (done) {
+    if (umsg) {
+      umsg.textContent = `✓ ${done} foto(s) subida(s)`;
+      umsg.className = 'upload-msg show';
+      setTimeout(() => umsg.classList.remove('show'), 3000);
+    }
+
     loadImages(slug);
   }
 }
-
+  
 /* ══════ BUILD CARDS ══════ */
 function buildCards(){
   const grid=document.getElementById('grid-servicios');grid.innerHTML='';
