@@ -1391,12 +1391,15 @@ async function loadImages() {
 function renderGallery(images) {
   const grid = document.getElementById('main-gallery');
   grid.innerHTML = '';
+
   images.forEach(img => {
     const url = img.url;
     const nombre = img.nombre || SVC.title;
     const precio = img.precio || SVC.defaultPrice;
+
     const wrap = document.createElement('div');
     wrap.className = 'gallery-img-wrap';
+
     wrap.innerHTML = `
       <img src="${escHtml(url)}" alt="${escHtml(nombre)}" loading="lazy"/>
       <button class="del-btn" data-pid="${escHtml(img.public_id)}" aria-label="Eliminar">✕</button>
@@ -1406,27 +1409,50 @@ function renderGallery(images) {
         <span class="producto-precio">${formatCOP(precio)}</span>
       </div>`;
 
+    // 🔍 Lightbox
     wrap.querySelector('img').addEventListener('click', () => {
       document.getElementById('lightbox-img').src = url;
-      document.getElementById('lightbox-caption').textContent = nombre + ' · ' + formatCOP(precio);
+      document.getElementById('lightbox-caption').textContent =
+        nombre + ' · ' + formatCOP(precio);
       document.getElementById('lightbox').classList.add('show');
     });
 
+    // 🛒 Carrito
     wrap.querySelector('.btn-add-cart').addEventListener('click', e => {
       e.stopPropagation();
       agregarAlCarrito(nombre, precio, url, SVC.icon);
     });
 
+    // ❌ Eliminar (SEGURO)
     wrap.querySelector('.del-btn').addEventListener('click', async e => {
       e.stopPropagation();
+
       const pwd = prompt('🔐 Contraseña de admin:');
-      if (pwd !== 'Nicolle2025') { showToast('🔐 Contraseña incorrecta', 'error'); return; }
+      if (!pwd) return;
+
       if (confirm('¿Eliminar esta imagen?')) {
         try {
-          const r = await fetch('/api/delete-image', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ public_id: img.public_id, password: pwd }) });
-          if ((await r.json()).success) { showToast('🗑️ Imagen eliminada'); loadImages(); }
-          else showToast('⚠️ Error', 'error');
-        } catch(e) { showToast('⚠️ Error', 'error'); }
+          const r = await fetch('/api/delete-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              public_id: img.public_id,
+              password: pwd
+            })
+          });
+
+          const res = await r.json();
+
+          if (res.success) {
+            showToast('🗑️ Imagen eliminada');
+            loadImages();
+          } else {
+            showToast(res.error || '🔐 Contraseña incorrecta', 'error');
+          }
+
+        } catch (e) {
+          showToast('⚠️ Error de conexión', 'error');
+        }
       }
     });
 
@@ -1437,26 +1463,57 @@ function renderGallery(images) {
 /* ═══ UPLOAD ═══ */
 async function handleFiles(files) {
   if (!files || !files.length) return;
+
   const pwd = prompt('🔐 Contraseña de admin para subir:');
-  if (pwd !== 'Nicolle2025') { showToast('🔐 Contraseña incorrecta', 'error'); return; }
-  const nombre = prompt('📝 NOMBRE del producto:'); if (!nombre) return;
+  if (!pwd) return;
+
+  const nombre = prompt('📝 NOMBRE del producto:');
+  if (!nombre) return;
+
   const precioStr = prompt('💲 PRECIO del producto (COP):', String(SVC.defaultPrice));
-  if (!precioStr || isNaN(+precioStr)) { showToast('❌ Precio inválido', 'error'); return; }
+  if (!precioStr || isNaN(+precioStr)) {
+    showToast('❌ Precio inválido', 'error');
+    return;
+  }
+
   const umsg = document.getElementById('upload-msg-main');
   let done = 0;
+
   for (const file of Array.from(files).slice(0, 10)) {
     const fd = new FormData();
-    fd.append('file', file); fd.append('password', pwd);
-    fd.append('nombre', nombre); fd.append('precio', precioStr);
+    fd.append('file', file);
+    fd.append('password', pwd);
+    fd.append('nombre', nombre);
+    fd.append('precio', precioStr);
+
     try {
-      const r = await fetch(`/api/upload/${currentSlug}`, { method:'POST', body: fd });
+      const r = await fetch(`/api/upload/${currentSlug}`, {
+        method: 'POST',
+        body: fd
+      });
+
       const d = await r.json();
-      if (d.success) { done++; showToast(`✨ ${d.nombre || nombre} agregado`, 'success'); }
-      else showToast('❌ ' + (d.error || 'Error al subir'), 'error');
-    } catch(e) { showToast('⚠️ Error de red', 'error'); }
+
+      if (d.success) {
+        done++;
+        showToast(`✨ ${d.nombre || nombre} agregado`, 'success');
+      } else {
+        // 🔥 muestra error real del backend
+        showToast('❌ ' + (d.error || 'Error al subir'), 'error');
+      }
+
+    } catch (e) {
+      showToast('⚠️ Error de red', 'error');
+    }
   }
+
   if (done) {
-    if (umsg) { umsg.textContent = `✓ ${done} foto(s) subida(s)`; umsg.className = 'upload-msg show'; setTimeout(() => umsg.classList.remove('show'), 3000); }
+    if (umsg) {
+      umsg.textContent = `✓ ${done} foto(s) subida(s)`;
+      umsg.className = 'upload-msg show';
+      setTimeout(() => umsg.classList.remove('show'), 3000);
+    }
+
     loadImages();
   }
 }
