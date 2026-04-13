@@ -348,7 +348,7 @@ def index(): return render_template("index.html")
     
 @app.route("/landing")
 def landing():
-    return send_file("landing.html")
+    return render_template("landing.html")
     
 @app.route('/logo.jpeg')
 def serve_logo(): return send_file('logo.jpeg', mimetype='image/jpeg')
