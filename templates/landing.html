@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
+<meta name="robots" content="index, follow"/>
+<meta name="author" content="Nicolle Sáenz"/>
+<meta name="geo.region" content="CO-CUN"/>
+<meta name="geo.placename" content="Madrid, Cundinamarca, Colombia"/>
+<meta name="theme-color" content="#c9a227"/>
+<!-- Meta dinámicos: se reemplazan por JS -->
+<title id="page-title">Nicolle Sáenz · Tejidos con Alma</title>
+<meta name="description" id="page-desc" content="Tienda artesanal de Nicolle Sáenz en Madrid Cundinamarca."/>
+<link rel="icon" type="image/jpeg" href="/logo.jpeg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════ TOKENS (idénticos al index) ═══════════════════════════════════ */
+:root{
+  --azul:#040d1e;--azul-mid:#071528;--azul-vivo:#0b1f3a;--azul-card:#0a1830;
+  --oro:#c9a227;--oro-claro:#e8c84a;--oro-suave:#f5e6a3;--oro-dim:rgba(201,162,39,.18);
+  --crema:#fdf5dc;--bronce:#9c6e1b;--blanco:#fffef8;
+  --wa:#25d366;--rojo:#e74c3c;--verde:#2ecc71;
+  --r:16px;
+  /* Colores de acento por servicio (se asignan por JS) */
+  --accent1:#c9a227;--accent2:#9c6e1b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--azul);color:var(--crema);overflow-x:hidden;cursor:none}
+
+/* ─── CURSOR ─── */
+#cursor{width:13px;height:13px;border:1.5px solid var(--oro);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s,background .2s,opacity .2s}
+#cursor.big{width:40px;height:40px;border-color:var(--oro-claro);background:rgba(201,162,39,.07)}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(7,21,40,.98);border:1px solid var(--oro-dim);color:var(--crema);font-family:'Raleway',sans-serif;font-size:.78rem;padding:.7rem 1.6rem;border-radius:30px;z-index:10001;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─── LIGHTBOX ─── */
+#lightbox{display:none;position:fixed;inset:0;z-index:10000;background:rgba(4,13,30,.97);align-items:center;justify-content:center;backdrop-filter:blur(18px)}
+#lightbox.show{display:flex}
+#lightbox img{max-width:90vw;max-height:85vh;border-radius:14px;border:1px solid rgba(201,162,39,.4);box-shadow:0 0 80px rgba(201,162,39,.2)}
+#lightbox-close{position:absolute;top:24px;right:28px;background:none;border:none;color:var(--crema);font-size:2.4rem;cursor:pointer;opacity:.6;transition:opacity .2s}
+#lightbox-close:hover{opacity:1}
+#lightbox-caption{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:'Raleway',sans-serif;font-size:.78rem;color:var(--oro-suave);background:rgba(0,0,0,.55);padding:.4rem 1.2rem;border-radius:30px;letter-spacing:.1em;text-transform:uppercase}
+
+/* ═══ FRACTAL BG ═══ */
+#sacred-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.13}
+#sacred-bg svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:sacredSpin 180s linear infinite;filter:drop-shadow(0 0 8px rgba(201,162,39,.4))}
+@keyframes sacredSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fractal-corner{position:fixed;pointer-events:none;z-index:0;opacity:.14;filter:drop-shadow(0 0 6px rgba(201,162,39,.5))}
+.fractal-corner.tl{top:-60px;left:-60px;animation:fractalPulse 8s ease-in-out infinite}
+.fractal-corner.tr{top:-60px;right:-60px;animation:fractalPulse 8s ease-in-out infinite 2s;transform:scaleX(-1)}
+.fractal-corner.bl{bottom:-60px;left:-60px;animation:fractalPulse 8s ease-in-out infinite 4s;transform:scaleY(-1)}
+.fractal-corner.br{bottom:-60px;right:-60px;animation:fractalPulse 8s ease-in-out infinite 6s;transform:scale(-1)}
+@keyframes fractalPulse{0%,100%{opacity:.14}50%{opacity:.22}}
+
+/* ═══════════════════════════════════
+   🔥 BANNER CUENTA REGRESIVA - MEGA PROMO
+═══════════════════════════════════ */
+#promo-banner{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  background:linear-gradient(90deg,#1a0a00,#3d1a00,#7a3500,var(--bronce),var(--oro),var(--bronce),#7a3500,#3d1a00,#1a0a00);
+  background-size:200% 100%;
+  animation:bannerShimmer 4s linear infinite;
+  padding:.52rem 1rem;
+  display:flex;align-items:center;justify-content:center;gap:1.2rem;
+  border-bottom:2px solid rgba(201,162,39,.6);
+  box-shadow:0 4px 30px rgba(201,162,39,.3);
+  flex-wrap:wrap;
+}
+@keyframes bannerShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.banner-fire{font-size:1.1rem;animation:fireShake .4s ease-in-out infinite alternate}
+@keyframes fireShake{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.15)}}
+.banner-text{font-family:'Raleway',sans-serif;font-weight:700;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 0 10px rgba(255,200,0,.8)}
+.banner-promo-tag{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:.22rem .8rem;font-size:.65rem;font-family:'Raleway',sans-serif;font-weight:700;color:#fff;letter-spacing:.06em;white-space:nowrap}
+.banner-separator{color:rgba(255,255,255,.3);font-size:.7rem}
+/* Countdown inside banner */
+.banner-countdown{display:flex;align-items:center;gap:.4rem}
+.countdown-label{font-family:'Raleway',sans-serif;font-size:.64rem;color:rgba(255,255,255,.75);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.countdown-units{display:flex;gap:.3rem;align-items:center}
+.cdu{background:rgba(0,0,0,.4);border:1px solid rgba(201,162,39,.5);border-radius:6px;padding:.18rem .45rem;min-width:34px;text-align:center}
+.cdu-num{display:block;font-family:'Cinzel Decorative',serif;font-size:.85rem;color:var(--oro-claro);line-height:1.1}
+.cdu-lbl{display:block;font-family:'Raleway',sans-serif;font-size:.44rem;color:rgba(255,255,255,.55);letter-spacing:.08em;text-transform:uppercase}
+.cdu-sep{color:var(--oro);font-size:.9rem;margin-top:-.3rem;opacity:.7}
+.banner-cta{background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-family:'Raleway',sans-serif;font-weight:800;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:.35rem 1rem;border-radius:20px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 14px rgba(201,162,39,.5);transition:transform .2s,box-shadow .2s;cursor:pointer;border:none}
+.banner-cta:hover{transform:scale(1.06);box-shadow:0 4px 22px rgba(201,162,39,.7)}
+/* Botón cerrar banner */
+.banner-close{background:none;border:none;color:rgba(255,255,255,.4);font-size:1rem;cursor:pointer;margin-left:.4rem;transition:color .2s;padding:0 .2rem}
+.banner-close:hover{color:#fff}
+
+/* ═══ WA FLOAT ═══ */
+#wa-float{position:fixed;bottom:28px;right:28px;z-index:7900;width:62px;height:62px;background:radial-gradient(circle at 35% 35%,#4ade80,#25d366 50%,#128c4a);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(37,211,102,.55),0 6px 28px rgba(37,211,102,.5);text-decoration:none;animation:waPulse 2.4s ease-in-out infinite;transition:transform .25s;cursor:none}
+#wa-float:hover{transform:scale(1.12)}
+#wa-float svg{width:32px;height:32px;fill:#fff}
+#wa-float::before{content:"¡Escríbeme!";position:absolute;right:74px;background:#0a8c40;color:#fff;font-family:'Raleway',sans-serif;font-size:.68rem;letter-spacing:.05em;padding:.4rem .9rem;border-radius:20px;white-space:nowrap;opacity:0;transform:translateX(8px);transition:opacity .25s,transform .25s;pointer-events:none}
+#wa-float:hover::before{opacity:1;transform:translateX(0)}
+#wa-float::after{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(37,211,102,.28);animation:waRipple 2.4s ease-out infinite}
+@keyframes waPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.55),0 6px 28px rgba(37,211,102,.45)}50%{box-shadow:0 0 0 15px rgba(37,211,102,0),0 6px 28px rgba(37,211,102,.45)}}
+@keyframes waRipple{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.2);opacity:0}}
+
+/* ═══ CART FLOAT ═══ */
+.cart-float{position:fixed;bottom:28px;left:28px;z-index:7900;width:62px;height:62px;background:linear-gradient(135deg,var(--oro),var(--bronce));border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 0 rgba(201,162,39,.55),0 6px 28px rgba(201,162,39,.4);transition:transform .25s;animation:cartPulse 3s ease-in-out infinite}
+.cart-float:hover{transform:scale(1.12)}
+@keyframes cartPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.55),0 6px 28px rgba(201,162,39,.4)}50%{box-shadow:0 0 0 14px rgba(201,162,39,0),0 6px 28px rgba(201,162,39,.4)}}
+.cart-float::before{content:"Mi carrito";position:absolute;left:74px;background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-family:'Raleway',sans-serif;font-size:.68rem;letter-spacing:.05em;font-weight:700;padding:.4rem .9rem;border-radius:20px;white-space:nowrap;opacity:0;transform:translateX(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
+.cart-float:hover::before{opacity:1;transform:translateX(0)}
+.cart-float span{position:absolute;top:-7px;right:-7px;background:var(--rojo);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-family:'Raleway',sans-serif;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.4);animation:badgePop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgePop{from{transform:scale(0)}to{transform:scale(1)}}
+.cart-float svg{width:28px;height:28px;fill:var(--azul)}
+
+/* ─── CART PANEL ─── */
+.cart-overlay{position:fixed;inset:0;z-index:8800;background:rgba(4,13,30,.75);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .38s}
+.cart-overlay.open{opacity:1;pointer-events:all}
+.cart-panel{position:fixed;top:0;left:-440px;width:420px;max-width:96vw;height:100vh;background:linear-gradient(160deg,#071a30,#040d1e);z-index:9000;transition:left .38s cubic-bezier(.4,0,.2,1);box-shadow:12px 0 60px rgba(0,0,0,.7);display:flex;flex-direction:column;border-right:1px solid rgba(201,162,39,.25)}
+.cart-panel.open{left:0}
+.cart-header{display:flex;justify-content:space-between;align-items:center;padding:1.4rem 1.6rem;background:linear-gradient(135deg,rgba(201,162,39,.12),rgba(201,162,39,.03));border-bottom:1px solid rgba(201,162,39,.18)}
+.cart-header-left{display:flex;align-items:center;gap:.8rem}
+.cart-header h3{font-family:'Cinzel Decorative',serif;color:var(--oro);font-size:1rem;letter-spacing:.06em}
+.cart-header-sub{font-family:'Raleway',sans-serif;font-size:.64rem;color:var(--crema);opacity:.45;letter-spacing:.08em;margin-top:2px}
+.cart-close{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:50%;color:var(--crema);font-size:1.2rem;cursor:pointer;opacity:.6;transition:all .2s;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.cart-close:hover{opacity:1;background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.3);color:var(--rojo)}
+.cart-items{flex:1;overflow-y:auto;padding:1.2rem 1.4rem;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.15) transparent}
+.cart-items::-webkit-scrollbar{width:3px}
+.cart-items::-webkit-scrollbar-thumb{background:rgba(201,162,39,.2);border-radius:2px}
+.cart-item{display:grid;grid-template-columns:56px 1fr auto;gap:.9rem;align-items:center;padding:.95rem 0;border-bottom:1px solid rgba(201,162,39,.07);animation:itemSlideIn .3s ease}
+@keyframes itemSlideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+.cart-item-img{width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid rgba(201,162,39,.2);background:rgba(201,162,39,.06)}
+.cart-item-img-placeholder{width:56px;height:56px;border-radius:10px;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.cart-item-info{min-width:0}
+.cart-item-title{font-size:.85rem;color:var(--oro-claro);margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Cinzel Decorative',serif;font-size:.75rem}
+.cart-item-price-line{font-size:.78rem;color:var(--crema);opacity:.6;font-family:'Raleway',sans-serif}
+.cart-item-qty{display:flex;align-items:center;gap:.35rem;margin-top:.4rem}
+.qty-btn{width:22px;height:22px;border-radius:50%;background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.2);color:var(--oro);font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.qty-btn:hover{background:rgba(201,162,39,.25);border-color:var(--oro)}
+.qty-num{font-family:'Raleway',sans-serif;font-size:.78rem;color:var(--crema);min-width:18px;text-align:center}
+.cart-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.cart-item-subtotal{font-family:'Cinzel Decorative',serif;font-size:.75rem;color:var(--oro)}
+.cart-item-remove{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.2);color:rgba(231,76,60,.6);border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:.7rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.cart-item-remove:hover{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.cart-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;padding:2rem;text-align:center}
+.cart-empty-icon{font-size:3rem;opacity:.4;animation:floatEmpty 3s ease-in-out infinite}
+@keyframes floatEmpty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.cart-empty-text{font-family:'Raleway',sans-serif;font-size:.82rem;color:var(--crema);opacity:.45;line-height:1.7}
+.cart-total{padding:1.2rem 1.6rem;border-top:1px solid rgba(201,162,39,.14);background:rgba(201,162,39,.03)}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;font-family:'Raleway',sans-serif;font-size:.78rem;color:var(--crema);opacity:.6}
+.cart-total-main{display:flex;justify-content:space-between;align-items:center}
+.cart-total-label{font-family:'Raleway',sans-serif;font-size:.9rem;color:var(--crema)}
+.cart-total-amount{font-family:'Cinzel Decorative',serif;font-size:1.2rem;color:var(--oro);text-shadow:0 0 20px rgba(201,162,39,.4)}
+.cart-buttons{display:flex;flex-direction:column;gap:.7rem;padding:1rem 1.4rem 1.6rem}
+.btn-cart{border:none;padding:.9rem;border-radius:12px;font-family:'Raleway',sans-serif;font-weight:600;cursor:pointer;transition:all .25s;font-size:.78rem;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-clear{background:rgba(231,76,60,.08);color:rgba(231,76,60,.7);border:1px solid rgba(231,76,60,.2)}
+.btn-clear:hover{background:rgba(231,76,60,.15);color:var(--rojo);border-color:rgba(231,76,60,.4)}
+.btn-checkout{background:linear-gradient(135deg,#1a8c40,#27ae60,#2ecc71);color:#fff;box-shadow:0 6px 28px rgba(46,204,113,.35);font-size:.82rem;padding:1rem}
+.btn-checkout:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(46,204,113,.5)}
+.pay-icons{display:flex;justify-content:center;gap:.5rem;margin-top:.4rem;opacity:.45;font-family:'Raleway',sans-serif;font-size:.6rem;letter-spacing:.06em;color:var(--crema)}
+
+/* ═══ CHAT – SOL ═══ */
+#chat-container{position:fixed;bottom:105px;right:28px;z-index:8000;font-family:'Raleway',sans-serif}
+#chat-sun{position:relative;width:64px;height:64px;cursor:none;animation:sunFloat 5s ease-in-out infinite;filter:drop-shadow(0 8px 20px rgba(201,162,39,.55));transition:transform .3s}
+#chat-sun:hover{transform:scale(1.12) rotate(12deg)}
+@keyframes sunFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.sun-rays-svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;animation:raysRot 28s linear infinite}
+@keyframes raysRot{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sun-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;background:radial-gradient(circle at 32% 32%,#f5e6a3,#c9a227 50%,#9c6e1b);border-radius:50%;box-shadow:inset 0 0 14px rgba(255,255,255,.7),0 0 32px rgba(201,162,39,.75);z-index:2}
+.sun-emoji{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;z-index:3;text-shadow:0 0 10px rgba(201,162,39,.9)}
+.sun-tip{position:absolute;bottom:72px;right:0;background:rgba(4,13,30,.96);border:1px solid rgba(201,162,39,.35);color:var(--oro-suave);font-size:.68rem;letter-spacing:.08em;padding:.45rem .9rem;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+#chat-sun:hover .sun-tip{opacity:1}
+#chat-window{position:absolute;bottom:80px;right:0;width:370px;background:linear-gradient(160deg,var(--azul-vivo),var(--azul-mid));border:1px solid rgba(201,162,39,.28);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.7);display:none;flex-direction:column;overflow:hidden}
+#chat-window.open{display:flex;animation:chatUp .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes chatUp{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.cw-hdr{background:linear-gradient(135deg,rgba(201,162,39,.14),rgba(201,162,39,.04));border-bottom:1px solid rgba(201,162,39,.15);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.cw-hdr-left{display:flex;align-items:center;gap:11px}
+.cw-name{font-family:'Cinzel Decorative',serif;font-size:.78rem;color:var(--oro-claro);letter-spacing:.06em}
+.cw-sub{font-size:.6rem;color:var(--crema);opacity:.5;margin-top:2px;letter-spacing:.04em}
+.cw-hdr-right{display:flex;gap:4px}
+.cw-btn{background:none;border:none;color:var(--crema);opacity:.45;cursor:none;font-size:1rem;padding:3px 5px;transition:opacity .2s;line-height:1;border-radius:4px}
+.cw-btn:hover{opacity:1;background:rgba(201,162,39,.1)}
+.cw-close{font-size:1.5rem}
+#chat-msgs{height:300px;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.15) transparent}
+#chat-msgs::-webkit-scrollbar{width:3px}
+#chat-msgs::-webkit-scrollbar-thumb{background:rgba(201,162,39,.15);border-radius:2px}
+.cm{display:flex;gap:8px;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.cm.bot{align-items:flex-start}.cm.user{align-items:flex-end;flex-direction:row-reverse}
+.cm-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.cm.bot .cm-av{background:linear-gradient(135deg,rgba(201,162,39,.25),rgba(201,162,39,.06));border:1px solid rgba(201,162,39,.22)}
+.cm.user .cm-av{background:linear-gradient(135deg,#1565C0,#42a5f5)}
+.cm-bubble{padding:9px 13px;border-radius:14px;max-width:82%;font-size:.79rem;line-height:1.58}
+.cm.bot .cm-bubble{background:rgba(255,255,255,.048);border:1px solid rgba(201,162,39,.1);color:var(--crema);border-top-left-radius:3px}
+.cm.user .cm-bubble{background:linear-gradient(135deg,rgba(201,162,39,.24),rgba(201,162,39,.1));border:1px solid rgba(201,162,39,.28);color:var(--crema);border-top-right-radius:3px}
+#chat-typing{display:none;padding:9px 13px;gap:4px;align-items:center;background:rgba(255,255,255,.048);border:1px solid rgba(201,162,39,.1);border-radius:14px;border-top-left-radius:3px;align-self:flex-start}
+#chat-typing.show{display:flex}
+#chat-typing span{width:6px;height:6px;background:var(--oro);border-radius:50%;animation:dot 1.3s infinite}
+#chat-typing span:nth-child(2){animation-delay:.22s}
+#chat-typing span:nth-child(3){animation-delay:.44s}
+@keyframes dot{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-5px);opacity:1}}
+#chat-qs{display:flex;gap:6px;padding:9px 14px;background:rgba(0,0,0,.2);border-top:1px solid rgba(201,162,39,.08);overflow-x:auto;scrollbar-width:none}
+#chat-qs::-webkit-scrollbar{display:none}
+.cq-btn{flex-shrink:0;padding:5px 12px;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.2);border-radius:14px;color:var(--oro-suave);font-size:.64rem;cursor:none;transition:all .2s;white-space:nowrap;font-family:'Raleway',sans-serif}
+.cq-btn:hover{background:rgba(201,162,39,.2);border-color:var(--oro)}
+#chat-input-area{padding:11px 14px;background:rgba(0,0,0,.22);border-top:1px solid rgba(201,162,39,.09);display:flex;align-items:center;gap:8px}
+#chat-input{flex:1;padding:9px 14px;background:rgba(255,255,255,.062);border:1px solid rgba(201,162,39,.18);border-radius:20px;color:var(--crema);font-size:.79rem;outline:none;font-family:'Raleway',sans-serif;transition:border-color .2s}
+#chat-input::placeholder{color:rgba(253,245,220,.28)}
+#chat-input:focus{border-color:rgba(201,162,39,.5)}
+#chat-send{width:38px;height:38px;border-radius:50%;border:none;cursor:none;background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;box-shadow:0 3px 14px rgba(201,162,39,.4)}
+#chat-send:hover{transform:scale(1.1);box-shadow:0 5px 22px rgba(201,162,39,.55)}
+
+/* ═══ NAV ═══ */
+nav{position:fixed;top:0;width:100%;z-index:800;padding:.85rem 2.5rem;display:flex;justify-content:space-between;align-items:center;background:rgba(4,13,30,.92);backdrop-filter:blur(20px) saturate(1.4);border-bottom:1px solid rgba(201,162,39,.14);transition:top .3s}
+nav.with-banner{top:42px}
+nav::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.35),transparent)}
+.nav-logo{font-family:'Cinzel Decorative',serif;font-size:.93rem;color:var(--oro);letter-spacing:.14em;text-decoration:none;display:flex;align-items:center;gap:.7rem}
+.nav-logo-dot{width:6px;height:6px;border-radius:50%;background:var(--oro);animation:logoPulse 2.5s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.5)}50%{box-shadow:0 0 0 6px rgba(201,162,39,0)}}
+.nav-links{display:flex;gap:1.8rem;list-style:none;align-items:center}
+.nav-links a{font-family:'Raleway',sans-serif;font-weight:300;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--crema);text-decoration:none;opacity:.72;transition:opacity .2s,color .2s;position:relative;padding-bottom:3px}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--oro);transform:scaleX(0);transition:transform .3s;transform-origin:center}
+.nav-links a:hover{opacity:1;color:var(--oro-claro)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-home{display:flex;align-items:center;gap:.4rem;background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.25);border-radius:20px;padding:.32rem .9rem !important;font-size:.65rem !important;letter-spacing:.12em !important;color:var(--oro) !important;opacity:1 !important}
+.nav-home::after{display:none !important}
+.nav-home:hover{background:rgba(201,162,39,.2) !important;border-color:var(--oro) !important}
+
+/* ═══ HERO LANDING ═══ */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10rem 1.5rem 6rem;position:relative;overflow:hidden}
+#hero-mandala{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(900px,130vw);height:min(900px,130vw);pointer-events:none;z-index:0;opacity:.08;animation:heroMandalaSpin 120s linear infinite}
+@keyframes heroMandalaSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+#hero::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 78% 58% at 50% 44%,rgba(201,162,39,.11) 0%,transparent 68%),radial-gradient(ellipse 100% 42% at 50% 100%,rgba(7,21,40,1) 0%,transparent 52%)}
+.star{position:absolute;border-radius:50%;background:var(--oro);animation:starTwinkle var(--dur,3s) ease-in-out infinite var(--del,0s);opacity:0}
+@keyframes starTwinkle{0%,100%{opacity:0;transform:scale(0.8)}50%{opacity:.65;transform:scale(1)}}
+
+/* Servicio icono grande */
+.hero-service-icon{font-size:clamp(4rem,10vw,7rem);margin-bottom:1.2rem;display:block;animation:iconFloat 4s ease-in-out infinite;position:relative;z-index:1;filter:drop-shadow(0 10px 30px rgba(201,162,39,.5))}
+@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-18px) rotate(3deg)}}
+
+.hero-tag{font-family:'Raleway',sans-serif;font-weight:300;font-size:.68rem;letter-spacing:.44em;text-transform:uppercase;color:var(--oro-claro);margin-bottom:1rem;position:relative;z-index:1;animation:fadeUp .9s ease both;display:flex;align-items:center;gap:.8rem}
+.hero-tag::before,.hero-tag::after{content:'';display:inline-block;width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--oro-claro))}
+.hero-tag::after{background:linear-gradient(90deg,var(--oro-claro),transparent)}
+.hero-nombre{font-family:'Cinzel Decorative',serif;font-size:clamp(1.8rem,5.5vw,4.2rem);color:var(--blanco);line-height:1.08;letter-spacing:.04em;position:relative;z-index:1;animation:fadeUp .9s .12s ease both}
+.hero-nombre span{color:var(--oro);display:block;font-size:clamp(1rem,3vw,2.2rem);margin-top:.3rem}
+.hero-sub{font-style:italic;font-weight:300;font-size:clamp(.9rem,2vw,1.15rem);color:var(--oro-suave);letter-spacing:.08em;margin-top:.8rem;margin-bottom:.5rem;position:relative;z-index:1;animation:fadeUp .9s .25s ease both;max-width:680px}
+
+/* Promo especial dentro del hero */
+.hero-promo-pill{display:inline-flex;align-items:center;gap:.6rem;background:linear-gradient(135deg,rgba(201,162,39,.18),rgba(201,162,39,.06));border:1px solid rgba(201,162,39,.4);border-radius:30px;padding:.5rem 1.4rem;margin:.8rem 0;position:relative;z-index:1;animation:fadeUp .9s .3s ease both}
+.hero-promo-pill span{font-family:'Raleway',sans-serif;font-size:.75rem;letter-spacing:.1em;color:var(--oro-claro);font-weight:700}
+.hero-promo-badge{background:linear-gradient(135deg,var(--rojo),#c0392b);color:#fff;border-radius:12px;padding:.18rem .6rem;font-size:.64rem;font-family:'Raleway',sans-serif;font-weight:800;letter-spacing:.06em;animation:badgePulse 1.5s ease-in-out infinite}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+.hero-cta{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;position:relative;z-index:1;animation:fadeUp .9s .48s ease both;margin-top:1.4rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.hero-stats{display:flex;gap:2.5rem;margin-top:2.5rem;justify-content:center;position:relative;z-index:1;animation:fadeUp .9s .6s ease both;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-num{font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--oro);line-height:1}
+.stat-label{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--crema);opacity:.5;margin-top:.3rem}
+
+/* ─── BOTONES ─── */
+.btn-oro{padding:.9rem 2.6rem;background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-family:'Raleway',sans-serif;font-weight:600;font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;border:none;border-radius:3px;text-decoration:none;box-shadow:0 4px 30px rgba(201,162,39,.35);transition:transform .25s,box-shadow .25s;cursor:none;position:relative;overflow:hidden}
+.btn-oro::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .25s}
+.btn-oro:hover{transform:translateY(-3px);box-shadow:0 8px 44px rgba(201,162,39,.55)}
+.btn-oro:hover::before{opacity:1}
+.btn-out{padding:.88rem 2.6rem;background:transparent;border:1px solid rgba(201,162,39,.45);color:var(--oro-suave);font-family:'Raleway',sans-serif;font-weight:300;font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;border-radius:3px;text-decoration:none;transition:border-color .25s,color .25s,background .25s;cursor:none}
+.btn-out:hover{border-color:var(--oro);color:var(--oro-claro);background:rgba(201,162,39,.06)}
+
+/* ═══ WAVE ═══ */
+.wave-sep{overflow:hidden;height:50px;position:relative;z-index:1}
+.wave-sep svg{width:100%;height:100%}
+
+/* ═══ SECTIONS ═══ */
+section{position:relative;z-index:1;padding:5rem 1.5rem}
+.container{max-width:1200px;margin:0 auto}
+.sec-label{font-family:'Raleway',sans-serif;font-weight:300;font-size:.65rem;letter-spacing:.44em;text-transform:uppercase;color:var(--oro);margin-bottom:.6rem;display:flex;align-items:center;gap:.8rem}
+.sec-label::before{content:'';width:24px;height:1px;background:var(--oro);flex-shrink:0}
+.sec-titulo{font-family:'Cinzel Decorative',serif;font-size:clamp(1.3rem,3.8vw,2.4rem);color:var(--blanco);line-height:1.2;margin-bottom:1.4rem}
+.sec-titulo span{color:var(--oro)}
+
+/* ═══════════════════════════════════
+   GALERÍA DE PRODUCTOS (idéntica al index)
+═══════════════════════════════════ */
+#galeria-section{background:var(--azul-mid);position:relative;overflow:hidden}
+#galeria-section::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='1' fill='%23c9a227' fill-opacity='0.06'/%3E%3C/svg%3E");z-index:0}
+.gallery-grid-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;position:relative;z-index:1}
+.gallery-img-wrap{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid rgba(201,162,39,.15);cursor:pointer;transition:transform .3s,border-color .3s,box-shadow .3s}
+.gallery-img-wrap:hover{transform:translateY(-4px) scale(1.02);border-color:rgba(201,162,39,.5);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.gallery-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.gallery-img-wrap:hover img{transform:scale(1.08)}
+.producto-info-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(4,13,30,.97));padding:.7rem .6rem .55rem;z-index:2;pointer-events:none}
+.producto-nombre{font-size:.65rem;color:var(--oro-claro);font-family:'Raleway',sans-serif;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.producto-precio{font-size:.6rem;color:var(--crema);opacity:.75;font-family:'Raleway',sans-serif;display:block}
+.btn-add-cart{position:absolute;top:6px;right:6px;z-index:4;background:linear-gradient(135deg,var(--oro),var(--bronce));border:none;border-radius:9px;padding:.3rem .6rem;font-size:.58rem;font-family:'Raleway',sans-serif;font-weight:800;color:var(--azul);cursor:pointer;letter-spacing:.03em;display:flex;align-items:center;gap:3px;box-shadow:0 3px 12px rgba(201,162,39,.5);transition:all .2s;white-space:nowrap;opacity:0;transform:translateY(-4px)}
+.gallery-img-wrap:hover .btn-add-cart{opacity:1;transform:translateY(0)}
+.btn-add-cart:hover{transform:scale(1.1) !important;box-shadow:0 5px 20px rgba(201,162,39,.7)}
+.del-btn{position:absolute;top:6px;left:6px;background:rgba(220,30,30,.9);border:none;border-radius:6px;width:24px;height:24px;color:#fff;font-size:.6rem;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:4}
+.gallery-img-wrap:hover .del-btn{display:flex}
+.gallery-empty-state{text-align:center;padding:4rem 2rem;position:relative;z-index:1}
+.upload-section{position:relative;z-index:1;display:flex;justify-content:center;margin-top:2rem}
+.upload-zone{border:2px dashed rgba(201,162,39,.3);border-radius:16px;padding:1.8rem 3rem;display:flex;flex-direction:column;align-items:center;gap:.8rem;cursor:pointer;transition:all .28s;background:rgba(0,0,0,.18);position:relative;max-width:420px;width:100%}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--oro);background:rgba(201,162,39,.08);transform:scale(1.01)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;border-radius:16px}
+.upload-icon-big{font-size:2.4rem}
+.upload-text-main{font-family:'Raleway',sans-serif;font-size:.78rem;color:var(--oro-suave);letter-spacing:.06em;font-weight:600}
+.upload-text-sub{font-family:'Raleway',sans-serif;font-size:.64rem;color:var(--crema);opacity:.45;letter-spacing:.04em}
+.upload-msg{font-family:'Raleway',sans-serif;font-size:.7rem;margin-top:.4rem;display:none;color:#4ade80;letter-spacing:.04em}
+.upload-msg.show{display:block}
+.upload-msg.err{color:#f87171}
+
+/* ═══════════════════════════════════
+   BENEFICIOS / WHY US
+═══════════════════════════════════ */
+#beneficios{background:linear-gradient(180deg,var(--azul) 0%,var(--azul-mid) 100%)}
+.benefits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.8rem;margin-top:3rem}
+.benefit-card{background:rgba(10,24,48,.7);border:1px solid rgba(201,162,39,.15);border-radius:20px;padding:2rem 1.6rem;text-align:center;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.benefit-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--oro),transparent);transform:scaleX(0);transition:transform .45s}
+.benefit-card:hover{transform:translateY(-6px);border-color:rgba(201,162,39,.4);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.benefit-card:hover::before{transform:scaleX(1)}
+.benefit-icon{font-size:2.4rem;margin-bottom:1rem;display:block;filter:drop-shadow(0 4px 12px rgba(201,162,39,.35))}
+.benefit-title{font-family:'Cinzel Decorative',serif;font-size:.85rem;color:var(--oro-claro);margin-bottom:.6rem}
+.benefit-text{font-size:.88rem;line-height:1.7;color:var(--crema);opacity:.75;font-family:'Raleway',sans-serif;font-weight:300}
+
+/* ═══════════════════════════════════
+   URGENCIA / PROMO SECTION
+═══════════════════════════════════ */
+#urgencia{background:linear-gradient(135deg,#0d0500,#2a1200,#3d1a00);position:relative;overflow:hidden;text-align:center}
+#urgencia::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(201,162,39,.12),transparent 65%)}
+.urgencia-inner{position:relative;z-index:1}
+.urgencia-tag{display:inline-flex;align-items:center;gap:.6rem;background:rgba(201,162,39,.15);border:1px solid rgba(201,162,39,.35);border-radius:30px;padding:.4rem 1.2rem;margin-bottom:1.5rem}
+.urgencia-tag-text{font-family:'Raleway',sans-serif;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--oro-claro)}
+.urgencia-titulo{font-family:'Cinzel Decorative',serif;font-size:clamp(1.4rem,4vw,2.8rem);color:var(--blanco);margin-bottom:.8rem;line-height:1.2}
+.urgencia-titulo span{color:var(--oro)}
+.urgencia-sub{font-style:italic;font-size:clamp(.92rem,2vw,1.15rem);color:var(--oro-suave);opacity:.85;margin-bottom:2.5rem}
+/* Countdown grande */
+.countdown-big{display:flex;justify-content:center;gap:1.2rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.cdb-unit{text-align:center;background:rgba(4,13,30,.7);border:1px solid rgba(201,162,39,.3);border-radius:16px;padding:1.2rem 1.8rem;min-width:90px;position:relative;overflow:hidden}
+.cdb-unit::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 0%,rgba(201,162,39,.08),transparent)}
+.cdb-num{display:block;font-family:'Cinzel Decorative',serif;font-size:2.8rem;color:var(--oro-claro);line-height:1;text-shadow:0 0 30px rgba(201,162,39,.6)}
+.cdb-lbl{display:block;font-family:'Raleway',sans-serif;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--crema);opacity:.5;margin-top:.3rem}
+.cdb-sep{font-family:'Cinzel Decorative',serif;font-size:2.2rem;color:var(--oro);opacity:.5;align-self:center;margin-top:-.8rem}
+.urgencia-cta-group{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem}
+.btn-urgencia{display:inline-flex;align-items:center;gap:.7rem;padding:1.1rem 2.8rem;background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-family:'Raleway',sans-serif;font-weight:800;font-size:.82rem;letter-spacing:.15em;text-transform:uppercase;border:none;border-radius:4px;text-decoration:none;box-shadow:0 6px 40px rgba(201,162,39,.5);transition:transform .25s,box-shadow .25s;cursor:none;animation:urgenciaPulse 2.5s ease-in-out infinite}
+@keyframes urgenciaPulse{0%,100%{box-shadow:0 6px 40px rgba(201,162,39,.5)}50%{box-shadow:0 10px 60px rgba(201,162,39,.75)}}
+.btn-urgencia:hover{transform:translateY(-3px) scale(1.02)}
+
+/* ═══════════════════════════════════
+   TESTIMONIOS
+═══════════════════════════════════ */
+#testimonios{background:var(--azul);text-align:center}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.8rem;margin-top:3rem}
+.testi-card{background:rgba(10,24,48,.7);border:1px solid rgba(201,162,39,.14);border-radius:20px;padding:2rem 1.8rem;text-align:left;position:relative;transition:transform .3s,border-color .3s}
+.testi-card:hover{transform:translateY(-5px);border-color:rgba(201,162,39,.3)}
+.testi-stars{color:var(--oro);font-size:.9rem;letter-spacing:.1em;margin-bottom:1rem}
+.testi-text{font-style:italic;font-size:.95rem;line-height:1.75;color:var(--crema);opacity:.85;margin-bottom:1.2rem;position:relative;padding-left:1.2rem}
+.testi-text::before{content:'\201C';position:absolute;left:0;top:-.3rem;font-size:2rem;color:var(--oro);opacity:.3;font-family:Georgia,serif;line-height:1}
+.testi-autor{display:flex;align-items:center;gap:.8rem}
+.testi-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,rgba(201,162,39,.25),rgba(201,162,39,.08));border:1px solid rgba(201,162,39,.25);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.testi-name{font-family:'Raleway',sans-serif;font-size:.78rem;color:var(--oro-suave);font-weight:600}
+.testi-city{font-family:'Raleway',sans-serif;font-size:.65rem;color:var(--crema);opacity:.4;margin-top:1px}
+.testi-badge{position:absolute;top:1.2rem;right:1.2rem;background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.2);border-radius:12px;padding:.2rem .65rem;font-size:.58rem;color:var(--oro);font-family:'Raleway',sans-serif;letter-spacing:.08em}
+
+/* ═══════════════════════════════════
+   CÓMO COMPRAR
+═══════════════════════════════════ */
+#como-comprar{background:var(--azul-mid);text-align:center}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:3rem;position:relative}
+.steps-grid::before{content:'';position:absolute;top:2.8rem;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--oro-dim),var(--oro-dim),transparent);z-index:0}
+.step-item{text-align:center;padding:1.2rem 1rem;position:relative;z-index:1}
+.step-num{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-family:'Cinzel Decorative',serif;font-size:1.1rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 6px 24px rgba(201,162,39,.4);transition:transform .3s}
+.step-item:hover .step-num{transform:scale(1.12) rotate(8deg)}
+.step-icon{font-size:1.4rem;margin-bottom:.6rem;display:block}
+.step-title{font-family:'Cinzel Decorative',serif;font-size:.8rem;color:var(--oro-claro);margin-bottom:.5rem}
+.step-text{font-family:'Raleway',sans-serif;font-size:.78rem;line-height:1.65;color:var(--crema);opacity:.72}
+
+/* ═══════════════════════════════════
+   OTROS SERVICIOS (Related)
+═══════════════════════════════════ */
+#otros-servicios{background:var(--azul);overflow:hidden}
+.otros-carousel{display:flex;gap:1.2rem;overflow-x:auto;padding:1.5rem 0 1rem;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.2) transparent;-webkit-overflow-scrolling:touch;margin:0 -1.5rem;padding-left:1.5rem;padding-right:1.5rem}
+.otros-carousel::-webkit-scrollbar{height:3px}
+.otros-carousel::-webkit-scrollbar-thumb{background:rgba(201,162,39,.25);border-radius:2px}
+.otro-card{flex:0 0 180px;background:rgba(10,24,48,.8);border:1px solid rgba(201,162,39,.15);border-radius:18px;padding:1.6rem 1.2rem;text-align:center;cursor:pointer;transition:transform .28s,border-color .28s,box-shadow .28s;text-decoration:none}
+.otro-card:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(201,162,39,.4);box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.otro-icon{font-size:2.2rem;display:block;margin-bottom:.8rem;filter:drop-shadow(0 4px 10px rgba(201,162,39,.3))}
+.otro-title{font-family:'Cinzel Decorative',serif;font-size:.72rem;color:var(--oro-claro);line-height:1.35;margin-bottom:.4rem}
+.otro-price{font-family:'Raleway',sans-serif;font-size:.64rem;color:var(--crema);opacity:.5}
+.otro-arrow{font-size:.7rem;color:var(--oro);margin-top:.6rem;display:block;opacity:.6}
+
+/* ═══════════════════════════════════
+   CTA FINAL MEGA
+═══════════════════════════════════ */
+#cta-final{background:linear-gradient(135deg,#040d1e,#071528,#0b1f3a);text-align:center;position:relative;overflow:hidden}
+#cta-final::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 85% 65% at 50% 50%,rgba(201,162,39,.1),transparent 60%)}
+.cta-final-inner{position:relative;z-index:1}
+.cta-final-title{font-family:'Cinzel Decorative',serif;font-size:clamp(1.5rem,4.5vw,3rem);color:var(--blanco);margin-bottom:1rem;line-height:1.2}
+.cta-final-title span{color:var(--oro)}
+.cta-final-sub{font-style:italic;font-size:clamp(.95rem,2vw,1.2rem);color:var(--oro-suave);opacity:.85;margin-bottom:3rem;max-width:580px;margin-left:auto;margin-right:auto;line-height:1.7}
+.cta-final-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4rem;margin-bottom:2.5rem}
+.btn-wa-big{display:inline-flex;align-items:center;gap:.9rem;padding:1.2rem 3rem;background:linear-gradient(135deg,#1e8c40,#25d366);color:#fff;font-family:'Raleway',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;text-decoration:none;box-shadow:0 8px 40px rgba(37,211,102,.4);transition:transform .25s,box-shadow .25s;cursor:none}
+.btn-wa-big:hover{transform:translateY(-3px);box-shadow:0 12px 50px rgba(37,211,102,.55)}
+.btn-index{display:inline-flex;align-items:center;gap:.7rem;padding:1.2rem 3rem;background:transparent;border:1px solid rgba(201,162,39,.45);color:var(--oro-suave);font-family:'Raleway',sans-serif;font-weight:300;font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;border-radius:4px;text-decoration:none;transition:all .25s;cursor:none}
+.btn-index:hover{border-color:var(--oro);color:var(--oro-claro);background:rgba(201,162,39,.06)}
+.cta-garantias{display:flex;flex-wrap:wrap;justify-content:center;gap:2rem;margin-top:.5rem;opacity:.6}
+.garantia-item{display:flex;align-items:center;gap:.45rem;font-family:'Raleway',sans-serif;font-size:.67rem;letter-spacing:.08em;color:var(--crema)}
+
+/* ═══ FOOTER ═══ */
+footer{background:var(--azul);border-top:1px solid rgba(201,162,39,.1);text-align:center;padding:2.5rem 1.5rem;position:relative}
+footer::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.35),transparent)}
+.footer-geo{display:flex;justify-content:center;margin-bottom:.8rem;opacity:.2}
+footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height:2}
+.footer-back{display:inline-flex;align-items:center;gap:.5rem;color:var(--oro);font-family:'Raleway',sans-serif;font-size:.68rem;letter-spacing:.12em;text-decoration:none;margin-bottom:.8rem;opacity:.7;transition:opacity .2s}
+.footer-back:hover{opacity:1}
+
+/* ═══ REVEAL ═══ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ═══ TAGS ═══ */
+.tags-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.8rem;justify-content:center}
+.tag{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.18);border-radius:20px;padding:.3rem .9rem;font-size:.7rem;color:var(--oro-suave);font-family:'Raleway',sans-serif;letter-spacing:.08em;transition:background .2s}
+.tag:hover{background:rgba(201,162,39,.16)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:720px){
+  nav{padding:.75rem 1rem}
+  .nav-links{gap:.8rem}
+  .nav-links a{font-size:.6rem}
+  section{padding:3.5rem 1rem}
+  .cart-panel{width:100%;max-width:100%}
+  #chat-window{width:calc(100vw - 48px)}
+  .gallery-grid-main{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .countdown-big{gap:.7rem}
+  .cdb-unit{padding:.8rem 1.2rem;min-width:72px}
+  .cdb-num{font-size:2rem}
+  .steps-grid::before{display:none}
+  .promo-banner-mobile{font-size:.62rem}
+  #promo-banner{padding:.45rem .8rem;gap:.7rem}
+  nav.with-banner{top:48px}
+}
+@media(max-width:480px){
+  .hero-nombre{font-size:1.5rem}
+  #promo-banner .banner-text{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- FRACTAL BACKGROUND -->
+<div id="sacred-bg" aria-hidden="true">
+  <svg width="1600" height="1600" viewBox="0 0 1600 1600" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#c9a227" stroke-width="0.9" opacity="1">
+      <circle cx="800" cy="800" r="800"/>
+      <circle cx="800" cy="800" r="600"/>
+      <circle cx="800" cy="800" r="400"/>
+      <circle cx="800" cy="800" r="200"/>
+      <circle cx="800" cy="533" r="267"/>
+      <circle cx="800" cy="1067" r="267"/>
+      <circle cx="569" cy="667" r="267"/>
+      <circle cx="1031" cy="667" r="267"/>
+      <circle cx="569" cy="933" r="267"/>
+      <circle cx="1031" cy="933" r="267"/>
+      <line x1="800" y1="0" x2="800" y2="1600" stroke-width="0.4" opacity=".6"/>
+      <line x1="0" y1="800" x2="1600" y2="800" stroke-width="0.4" opacity=".6"/>
+      <line x1="170" y1="170" x2="1430" y2="1430" stroke-width="0.4" opacity=".6"/>
+      <line x1="1430" y1="170" x2="170" y2="1430" stroke-width="0.4" opacity=".6"/>
+      <polygon points="800,467 1001,800 800,1133 599,800" stroke-width="0.6" fill="none"/>
+      <polygon points="800,667 966,800 800,933 634,800" stroke-width="0.6" fill="none"/>
+      <polygon points="800,100 1370,550 1370,1050 800,1500 230,1050 230,550" stroke-width="0.5" fill="none"/>
+    </g>
+  </svg>
+</div>
+
+<!-- FRACTAL CORNERS -->
+<svg class="fractal-corner tl" width="240" height="240" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+  <g stroke="#c9a227" stroke-width="0.8">
+    <circle cx="0" cy="0" r="120"/><circle cx="0" cy="0" r="80"/><circle cx="0" cy="0" r="40"/>
+    <circle cx="120" cy="0" r="60"/><circle cx="0" cy="120" r="60"/>
+    <line x1="0" y1="0" x2="240" y2="240" stroke-width="0.5"/>
+  </g>
+</svg>
+<svg class="fractal-corner tr" width="240" height="240" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+  <g stroke="#c9a227" stroke-width="0.8">
+    <circle cx="240" cy="0" r="120"/><circle cx="240" cy="0" r="80"/><circle cx="240" cy="0" r="40"/>
+    <circle cx="120" cy="0" r="60"/><circle cx="240" cy="120" r="60"/>
+  </g>
+</svg>
+<svg class="fractal-corner bl" width="240" height="240" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+  <g stroke="#c9a227" stroke-width="0.8">
+    <circle cx="0" cy="240" r="120"/><circle cx="0" cy="240" r="80"/><circle cx="0" cy="240" r="40"/>
+    <circle cx="120" cy="240" r="60"/><circle cx="0" cy="120" r="60"/>
+  </g>
+</svg>
+<svg class="fractal-corner br" width="240" height="240" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+  <g stroke="#c9a227" stroke-width="0.8">
+    <circle cx="240" cy="240" r="120"/><circle cx="240" cy="240" r="80"/><circle cx="240" cy="240" r="40"/>
+    <circle cx="120" cy="240" r="60"/><circle cx="240" cy="120" r="60"/>
+  </g>
+</svg>
+
+<div id="cursor"></div>
+<div id="toast"></div>
+<div id="lightbox"><button id="lightbox-close">×</button><img id="lightbox-img" src="" alt=""/><div id="lightbox-caption"></div></div>
+
+<!-- ═══ BANNER PROMO CON CUENTA REGRESIVA ═══ -->
+<div id="promo-banner">
+  <span class="banner-fire">🔥</span>
+  <span class="banner-promo-tag">OFERTA ESPECIAL</span>
+  <span class="banner-separator">·</span>
+  <span class="banner-text" id="banner-promo-msg">¡Descuento en tu primera compra!</span>
+  <span class="banner-separator">·</span>
+  <div class="banner-countdown">
+    <span class="countdown-label">Termina en:</span>
+    <div class="countdown-units">
+      <div class="cdu"><span class="cdu-num" id="b-hh">00</span><span class="cdu-lbl">Hrs</span></div>
+      <span class="cdu-sep">:</span>
+      <div class="cdu"><span class="cdu-num" id="b-mm">00</span><span class="cdu-lbl">Min</span></div>
+      <span class="cdu-sep">:</span>
+      <div class="cdu"><span class="cdu-num" id="b-ss">00</span><span class="cdu-lbl">Seg</span></div>
+    </div>
+  </div>
+  <span class="banner-separator">·</span>
+  <a href="https://wa.me/573015967607?text=Hola%20Nicolle%20✨%20vi%20la%20oferta%20especial%20y%20quiero%20aprovecharla%20💛" target="_blank" rel="noopener noreferrer" class="banner-cta">¡Quiero mi descuento!</a>
+  <button class="banner-close" id="banner-close-btn" aria-label="Cerrar banner">✕</button>
+</div>
+
+<!-- ═══ CART PANEL ═══ -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <div class="cart-header-left">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 5.9 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" fill="#c9a227"/></svg>
+      <div><h3>Mi Carrito</h3><div class="cart-header-sub">Tejidos con alma · Nicolle Sáenz</div></div>
+    </div>
+    <button class="cart-close" id="cartClose">×</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty-state">
+      <div class="cart-empty-icon">🛒</div>
+      <div class="cart-empty-text">Tu carrito está vacío<br/><span style="opacity:.6">Agrega alguna de las creaciones de Nicolle ✨</span></div>
+    </div>
+  </div>
+  <div class="cart-total" id="cartTotalSection" style="display:none">
+    <div class="cart-total-row"><span>Subtotal</span><span id="subtotalAmount">$0</span></div>
+    <div class="cart-total-row"><span>Envío</span><span style="color:#4ade80;font-size:.72rem">Coordinar con Nicolle</span></div>
+    <div style="height:1px;background:rgba(201,162,39,.1);margin:.4rem 0"></div>
+    <div class="cart-total-main">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-amount" id="totalAmount">$0 COP</span>
+    </div>
+  </div>
+  <div class="cart-buttons">
+    <button class="btn-cart btn-clear" id="clearCartBtn">🗑️ Vaciar carrito</button>
+    <button class="btn-cart btn-checkout" id="checkoutBtn"><span>💳</span><span>Pagar con Nequi · Daviplata · Tarjeta</span></button>
+    <div class="pay-icons">🔒 Pago 100% seguro · Colombia</div>
+  </div>
+</div>
+
+<!-- WA FLOAT -->
+<a id="wa-float" href="https://wa.me/573015967607?text=Hola%20Nicolle%20✨%20vi%20tu%20portafolio%20y%20estoy%20interesado%20en%20tus%20productos%20💎%20¿Me%20podrías%20dar%20más%20información?" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- CART FLOAT -->
+<div class="cart-float" id="cartFloat" role="button" aria-label="Abrir carrito">
+  <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+  <span id="cartCount">0</span>
+</div>
+
+<!-- CHAT SOL -->
+<div id="chat-container">
+  <div id="chat-sun" role="button" aria-label="Abrir chat" tabindex="0">
+    <svg class="sun-rays-svg" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="19" fill="none" stroke="#c9a227" stroke-width="1.4" opacity=".55"/>
+      <circle cx="32" cy="32" r="11" fill="none" stroke="#c9a227" stroke-width="1" opacity=".4"/>
+      <line x1="32" y1="2" x2="32" y2="13" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="32" y1="51" x2="32" y2="62" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="2" y1="32" x2="13" y2="32" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="51" y1="32" x2="62" y2="32" stroke="#c9a227" stroke-width="2.2"/>
+      <line x1="11" y1="11" x2="19" y2="19" stroke="#c9a227" stroke-width="2"/>
+      <line x1="45" y1="45" x2="53" y2="53" stroke="#c9a227" stroke-width="2"/>
+      <line x1="53" y1="11" x2="45" y2="19" stroke="#c9a227" stroke-width="2"/>
+      <line x1="19" y1="45" x2="11" y2="53" stroke="#c9a227" stroke-width="2"/>
+    </svg>
+    <div class="sun-core"></div>
+    <div class="sun-emoji">🌀</div>
+    <div class="sun-tip">Asistente de Nicolle ✨</div>
+  </div>
+  <div id="chat-window">
+    <div class="cw-hdr">
+      <div class="cw-hdr-left">
+        <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#c9a227" stroke-width="1.2"/><circle cx="14" cy="14" r="6" fill="none" stroke="#c9a227" stroke-width=".7" opacity=".5"/><circle cx="14" cy="14" r="2.5" fill="#c9a227"/></svg>
+        <div><div class="cw-name">Asistente de Nicolle</div><div class="cw-sub">Artesana · Madrid, Cundinamarca</div></div>
+      </div>
+      <div class="cw-hdr-right">
+        <button class="cw-btn" onclick="clearChat()" aria-label="Limpiar">🗑️</button>
+        <button class="cw-btn cw-close" onclick="toggleChat()" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+    <div id="chat-msgs"><div id="chat-typing"><span></span><span></span><span></span></div></div>
+    <div id="chat-qs">
+      <button class="cq-btn" data-q="¿Qué productos ofreces?">🪬 Productos</button>
+      <button class="cq-btn" data-q="¿Haces personalizados?">🎨 Personalizados</button>
+      <button class="cq-btn" data-q="¿Cómo puedo pagar?">💳 Pagos</button>
+      <button class="cq-btn" data-q="¿Haces envíos a toda Colombia?">📦 Envíos</button>
+      <button class="cq-btn" data-q="¿Cómo contacto a Nicolle?">📞 Contacto</button>
+    </div>
+    <div id="chat-input-area">
+      <input id="chat-input" type="text" placeholder="Pregúntame algo…" maxlength="500" autocomplete="off"/>
+      <button id="chat-send" aria-label="Enviar">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="/"><span class="nav-logo-dot"></span>Nicolle Sáenz</a>
+  <ul class="nav-links">
+    <li><a href="#galeria-section">Galería</a></li>
+    <li><a href="#beneficios">Beneficios</a></li>
+    <li><a href="#testimonios">Opiniones</a></li>
+    <li><a href="#cta-final">Contacto</a></li>
+    <li><a href="/" class="nav-home">← Inicio</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <svg id="hero-mandala" viewBox="0 0 900 900" fill="none" aria-hidden="true">
+    <g stroke="#c9a227">
+      <circle cx="450" cy="450" r="430" stroke-width=".8"/>
+      <circle cx="450" cy="450" r="360" stroke-width=".6"/>
+      <circle cx="450" cy="450" r="290" stroke-width=".8"/>
+      <circle cx="450" cy="450" r="220" stroke-width=".6"/>
+      <circle cx="450" cy="450" r="150" stroke-width=".8"/>
+      <circle cx="450" cy="380" r="70" stroke-width=".5"/>
+      <circle cx="450" cy="520" r="70" stroke-width=".5"/>
+      <circle cx="389" cy="415" r="70" stroke-width=".5"/>
+      <circle cx="511" cy="415" r="70" stroke-width=".5"/>
+      <circle cx="389" cy="485" r="70" stroke-width=".5"/>
+      <circle cx="511" cy="485" r="70" stroke-width=".5"/>
+      <line x1="450" y1="20" x2="450" y2="880" stroke-width=".3"/>
+      <line x1="20" y1="450" x2="880" y2="450" stroke-width=".3"/>
+      <line x1="100" y1="100" x2="800" y2="800" stroke-width=".3"/>
+      <line x1="800" y1="100" x2="100" y2="800" stroke-width=".3"/>
+    </g>
+  </svg>
+  <script>
+    (function(){
+      const h=document.getElementById('hero');
+      for(let i=0;i<28;i++){
+        const s=document.createElement('div');s.className='star';
+        const sz=(Math.random()*2.5+1);
+        s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${(Math.random()*4+2).toFixed(1)}s;--del:${(Math.random()*5).toFixed(1)}s`;
+        h.appendChild(s);
+      }
+    })();
+  </script>
+  <span class="hero-tag" id="hero-tag-text">Madrid, Cundinamarca · Colombia</span>
+  <span class="hero-service-icon" id="hero-icon">🪬</span>
+  <h1 class="hero-nombre" id="hero-title">Nicolle Sáenz<span id="hero-subtitle">Tejidos con Alma</span></h1>
+  <p class="hero-sub" id="hero-desc">Macramé · Crochet · Mostacilla · Piedras Preciosas</p>
+  <div class="hero-promo-pill">
+    <span id="hero-promo-text">🎁 ¡Oferta especial de temporada!</span>
+    <span class="hero-promo-badge">LIMITADO</span>
+  </div>
+  <div class="hero-cta">
+    <a id="hero-wa-btn" href="https://wa.me/573015967607?text=Hola%20Nicolle%20✨%20vi%20tu%20portafolio%20y%20quiero%20información" target="_blank" rel="noopener noreferrer" class="btn-oro">💬 Pedir ahora</a>
+    <a href="#galeria-section" class="btn-out">✨ Ver productos</a>
+  </div>
+  <div class="hero-stats" id="hero-stats">
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Hecho a mano</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-desde">$25.000</div><div class="stat-label">Desde</div></div>
+    <div class="stat-item"><div class="stat-num">🇨🇴</div><div class="stat-label">Envíos Colombia</div></div>
+  </div>
+</section>
+
+<div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q100 5 200 25 Q300 45 400 25 Q500 5 600 25 Q700 45 800 25 Q900 5 1000 25 Q1100 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".22"/></svg></div>
+
+<!-- ═══ GALERÍA ═══ -->
+<section id="galeria-section">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:2.5rem">
+      <span class="sec-label" style="justify-content:center;display:flex" id="galeria-label">Mis Creaciones</span>
+      <h2 class="sec-titulo" style="text-align:center">Cada pieza, <span>única</span> y hecha a mano</h2>
+      <p style="font-family:'Raleway',sans-serif;font-size:.88rem;color:var(--crema);opacity:.65;max-width:580px;margin:.8rem auto;line-height:1.7" id="galeria-desc">Explora las creaciones disponibles. Haz clic en cualquier imagen para verla mejor y agrega al carrito.</p>
+    </div>
+    <div class="gallery-grid-main reveal" id="main-gallery"></div>
+    <div class="gallery-empty-state reveal" id="gallery-empty" style="display:none">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="animation:raysRot 20s linear infinite;opacity:.4;margin:0 auto 1rem;display:block">
+        <circle cx="32" cy="32" r="30" stroke="#c9a227" stroke-width="1"/>
+        <circle cx="32" cy="32" r="18" stroke="#c9a227" stroke-width=".8"/>
+        <circle cx="32" cy="32" r="4" fill="#c9a227" opacity=".5"/>
+      </svg>
+      <p style="font-family:'Raleway',sans-serif;font-size:.85rem;color:var(--oro-suave);opacity:.6">Las fotos se cargarán muy pronto ✨<br/><span style="opacity:.6">Mientras tanto, escríbenos por WhatsApp</span></p>
+      <a href="https://wa.me/573015967607" target="_blank" rel="noopener noreferrer" class="btn-oro" style="margin-top:1.5rem;display:inline-flex;align-items:center;gap:.5rem">💬 Ver disponibilidad</a>
+    </div>
+    <!-- UPLOAD ADMIN -->
+    <div class="upload-section reveal">
+      <div class="upload-zone" id="upload-zone-main">
+        <input type="file" accept="image/*" multiple id="upload-input-main" aria-label="Subir fotos del producto"/>
+        <span class="upload-icon-big">📷</span>
+        <span class="upload-text-main">Subir fotos</span>
+        <span class="upload-text-sub">Admin · Arrastra o haz clic aquí</span>
+        <span class="upload-msg" id="upload-msg-main"></span>
+      </div>
+    </div>
+    <div class="tags-row reveal" id="tags-row"></div>
+  </div>
+</section>
+
+<div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q150 5 300 25 Q450 45 600 25 Q750 5 900 25 Q1050 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".15"/></svg></div>
+
+<!-- ═══ BENEFICIOS ═══ -->
+<section id="beneficios">
+  <div class="container">
+    <div class="reveal" style="text-align:center;max-width:600px;margin:0 auto 1rem">
+      <span class="sec-label" style="justify-content:center;display:flex">¿Por qué elegirme?</span>
+      <h2 class="sec-titulo" style="text-align:center">La diferencia de un <span>tejido con alma</span></h2>
+    </div>
+    <div class="benefits-grid" id="benefits-grid"></div>
+  </div>
+</section>
+
+<!-- ═══ URGENCIA / PROMO ═══ -->
+<section id="urgencia">
+  <div class="container urgencia-inner reveal">
+    <div class="urgencia-tag"><span class="banner-fire">🔥</span><span class="urgencia-tag-text" id="urgencia-tag">Oferta por tiempo limitado</span></div>
+    <h2 class="urgencia-titulo" id="urgencia-titulo">¡No dejes pasar esta <span>oportunidad</span>!</h2>
+    <p class="urgencia-sub" id="urgencia-sub">Esta oferta especial termina pronto. ¡Asegura tu pieza única ahora!</p>
+    <div class="countdown-big">
+      <div class="cdb-unit"><span class="cdb-num" id="cd-dias">00</span><span class="cdb-lbl">Días</span></div>
+      <span class="cdb-sep">:</span>
+      <div class="cdb-unit"><span class="cdb-num" id="cd-horas">00</span><span class="cdb-lbl">Horas</span></div>
+      <span class="cdb-sep">:</span>
+      <div class="cdb-unit"><span class="cdb-num" id="cd-min">00</span><span class="cdb-lbl">Min</span></div>
+      <span class="cdb-sep">:</span>
+      <div class="cdb-unit"><span class="cdb-num" id="cd-seg">00</span><span class="cdb-lbl">Seg</span></div>
+    </div>
+    <div class="urgencia-cta-group">
+      <a id="urgencia-wa-btn" href="https://wa.me/573015967607?text=Hola%20Nicolle%20✨%20quiero%20aprovechar%20la%20oferta" target="_blank" rel="noopener noreferrer" class="btn-urgencia">🛒 ¡Quiero esta pieza ahora!</a>
+      <a href="/" class="btn-out">← Ver todo el catálogo</a>
+    </div>
+    <div class="tags-row" style="margin-top:2rem">
+      <span class="tag">🔒 Compra segura</span>
+      <span class="tag">📦 Envío a Colombia</span>
+      <span class="tag">💛 100% artesanal</span>
+      <span class="tag">✨ Pieza única</span>
+    </div>
+  </div>
+</section>
+
+<div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q100 5 200 25 Q300 45 400 25 Q500 5 600 25 Q700 45 800 25 Q900 5 1000 25 Q1100 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".15"/></svg></div>
+
+<!-- ═══ TESTIMONIOS ═══ -->
+<section id="testimonios">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:0">
+      <span class="sec-label" style="justify-content:center;display:flex">Clientes felices</span>
+      <h2 class="sec-titulo" style="text-align:center">Lo que dicen <span>mis clientas</span></h2>
+    </div>
+    <div class="testi-grid reveal" id="testi-grid"></div>
+  </div>
+</section>
+
+<div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q150 5 300 25 Q450 45 600 25 Q750 5 900 25 Q1050 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".15"/></svg></div>
+
+<!-- ═══ CÓMO COMPRAR ═══ -->
+<section id="como-comprar">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:0">
+      <span class="sec-label" style="justify-content:center;display:flex">Simple y seguro</span>
+      <h2 class="sec-titulo" style="text-align:center">¿Cómo <span>comprar</span>?</h2>
+    </div>
+    <div class="steps-grid reveal">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <span class="step-icon">👀</span>
+        <h3 class="step-title">Elige tu pieza</h3>
+        <p class="step-text">Explora la galería y haz clic en "Agregar" para añadir al carrito.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <span class="step-icon">💬</span>
+        <h3 class="step-title">Escríbeme</h3>
+        <p class="step-text">Contáctame por WhatsApp para confirmar disponibilidad y tallas.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <span class="step-icon">💳</span>
+        <h3 class="step-title">Paga seguro</h3>
+        <p class="step-text">Nequi, Daviplata, tarjeta débito o crédito. 100% seguro.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <span class="step-icon">📦</span>
+        <h3 class="step-title">Recíbelo</h3>
+        <p class="step-text">Envío a toda Colombia. Tu pieza única llega con amor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ OTROS SERVICIOS ═══ -->
+<section id="otros-servicios">
+  <div class="container">
+    <div class="reveal" style="margin-bottom:1.5rem">
+      <span class="sec-label">También te puede interesar</span>
+      <h2 class="sec-titulo">Más <span>Creaciones</span> de Nicolle</h2>
+    </div>
+    <div class="otros-carousel reveal" id="otros-carousel"></div>
+  </div>
+</section>
+
+<!-- ═══ CTA FINAL ═══ -->
+<section id="cta-final">
+  <div class="container cta-final-inner reveal">
+    <h2 class="cta-final-title" id="cta-title">¿Lista para tu pieza <span>única</span>?</h2>
+    <p class="cta-final-sub" id="cta-sub">Escríbeme ahora y creamos algo especial juntas. Cada tejido lleva mi corazón y mis manos.</p>
+    <div class="cta-final-buttons">
+      <a id="cta-wa-btn" href="https://wa.me/573015967607?text=Hola%20Nicolle%20✨%20quiero%20un%20producto%20especial" target="_blank" rel="noopener noreferrer" class="btn-wa-big">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Escribir a Nicolle por WhatsApp
+      </a>
+      <a href="/" class="btn-index">🏠 Ver todo el catálogo</a>
+    </div>
+    <div class="cta-garantias">
+      <div class="garantia-item">🔒 Pago 100% seguro</div>
+      <div class="garantia-item">📦 Envíos a Colombia</div>
+      <div class="garantia-item">✋ 100% hecho a mano</div>
+      <div class="garantia-item">💛 Tejido con amor</div>
+      <div class="garantia-item">🎨 Personalizable</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-geo">
+    <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+      <circle cx="30" cy="30" r="28" stroke="#c9a227" stroke-width=".8"/>
+      <circle cx="30" cy="30" r="18" stroke="#c9a227" stroke-width=".6"/>
+      <circle cx="30" cy="12" r="10" stroke="#c9a227" stroke-width=".5"/>
+      <circle cx="30" cy="48" r="10" stroke="#c9a227" stroke-width=".5"/>
+      <circle cx="17" cy="21" r="10" stroke="#c9a227" stroke-width=".5"/>
+      <circle cx="43" cy="21" r="10" stroke="#c9a227" stroke-width=".5"/>
+      <circle cx="17" cy="39" r="10" stroke="#c9a227" stroke-width=".5"/>
+      <circle cx="43" cy="39" r="10" stroke="#c9a227" stroke-width=".5"/>
+      <circle cx="30" cy="30" r="3" fill="#c9a227" opacity=".5"/>
+    </svg>
+  </div>
+  <a href="/" class="footer-back">← Volver al inicio · Nicolle Sáenz</a>
+  <p>Hecho con ✨ y amor artesanal por <strong style="color:var(--oro)">Nicolle Sáenz</strong><br/>Madrid, Cundinamarca · Colombia · 2025<br/><span style="font-size:.63rem;opacity:.45">"Tejiendo territorio, tejiendo identidad"</span></p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════
+   DATOS DE TODOS LOS SERVICIOS
+═══════════════════════════════════ */
+const SERVICES = {
+  'manillas-pulseras': {
+    icon: '🪬',
+    title: 'Manillas & Pulseras Tejidas',
+    subtitle: 'A mano con macramé, mostacilla y crochet',
+    desc: 'Cada manilla nace de mis manos con dedicación, hilo y amor. Tejidas en macramé, mostacilla y crochet, estas pulseras son únicas e irrepetibles.',
+    price: 'Desde $25.000',
+    defaultPrice: 25000,
+    promoText: '🪬 Lleva 2 manillas y paga solo 1.5x · ¡Oferta limitada!',
+    waText: 'Hola Nicolle ✨ vi tus manillas tejidas y quiero una para mí 🪬 ¿qué tienes disponible?',
+    stats: ['$25.000', 'Desde'],
+    tags: ['🪬 Macramé', '🧶 Crochet', '💎 Mostacilla', '🎨 Personalizada', '🌈 Colores', '🌿 Hilo encerado'],
+    benefits: [
+      { icon:'🪬', title:'Tejido a mano', text:'Cada puntada hecha con paciencia y amor. No existe otra igual.' },
+      { icon:'🎨', title:'Personalizable', text:'Elige colores, piedras y tamaño. Hecha exactamente para ti.' },
+      { icon:'💎', title:'Con piedras reales', text:'Opción con cristales, cuarzos y esmeraldas genuinas.' },
+      { icon:'🌿', title:'Materiales premium', text:'Hilo encerado, algodón, mostacilla de calidad importada.' }
+    ],
+    testimonials: [
+      { text:'Me mandaron mi manilla personalizada en menos de una semana. Es hermosa y los colores son exactamente como los pedí.', name:'Valentina R.', city:'Bogotá', emoji:'💛', stars:5, badge:'Compra verificada' },
+      { text:'Nicolle fue muy atenta. Me ayudó a elegir los colores perfectos para combinar con mi estilo. La manilla es una obra de arte.', name:'Daniela M.', city:'Medellín', emoji:'🪬', stars:5, badge:'Cliente frecuente' },
+      { text:'Compré tres manillas como regalo y mis amigas quedaron encantadas. La calidad del tejido es increíble.', name:'Sara P.', city:'Cali', emoji:'✨', stars:5, badge:'Compra verificada' }
+    ],
+    urgenciaTitulo: '¡Oferta en Manillas Tejidas!',
+    urgenciaSub: 'Piezas artesanales únicas. Una vez vendidas no se repiten. ¡Asegura la tuya!',
+    ctaTitle: '¿Lista para tu manilla única?',
+    ctaSub: 'Escríbeme y diseñamos juntas la manilla perfecta para ti o para alguien especial.',
+    metaTitle: 'Manillas Tejidas Colombia · Macramé · Nicolle Sáenz · Madrid Cundinamarca',
+    metaDesc: 'Manillas tejidas a mano en macramé, crochet y mostacilla. Personalizadas con piedras preciosas. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  },
+  'collares-joyas': {
+    icon: '📿',
+    title: 'Collares & Joyas Artesanales',
+    subtitle: 'Con piedras preciosas, cuarzos, oro y plata',
+    desc: 'Collares únicos creados con cristales, piedras preciosas, cuarzos, esmeraldas, oro y plata. Joyería artesanal que cuenta tu historia.',
+    price: 'Desde $35.000',
+    defaultPrice: 35000,
+    promoText: '📿 ¡Envío gratis en collares +$80.000 esta semana!',
+    waText: 'Hola Nicolle ✨ vi tus collares con piedras preciosas 📿 ¿qué tienes disponible?',
+    stats: ['$35.000', 'Desde'],
+    tags: ['📿 Collares', '💎 Cuarzos', '🟡 Oro', '⬜ Plata', '💚 Esmeraldas', '✨ Únicas'],
+    benefits: [
+      { icon:'💎', title:'Piedras auténticas', text:'Cuarzos, esmeraldas y cristales genuinos seleccionados a mano.' },
+      { icon:'🟡', title:'Oro y plata reales', text:'Monturas en oro y plata de ley. Duraderas y elegantes.' },
+      { icon:'📿', title:'Diseño exclusivo', text:'Cada collar es una pieza única. Nunca se repiten dos iguales.' },
+      { icon:'🎁', title:'Ideal para regalar', text:'Con empaque especial. El regalo más especial y significativo.' }
+    ],
+    testimonials: [
+      { text:'Mi collar con cuarzo rosa llegó perfecto. Nicolle hasta me explicó las propiedades de la piedra. Una experiencia muy especial.', name:'Catalina V.', city:'Bogotá', emoji:'📿', stars:5, badge:'Compra verificada' },
+      { text:'Le regalé a mi mamá un collar con esmeralda y lloró de emoción. Nicolle lo envolvió con tanto amor que parecía un regalo de lujo.', name:'Mariana B.', city:'Armenia', emoji:'💚', stars:5, badge:'Cliente frecuente' },
+      { text:'Increíble calidad en los materiales. Ya tengo 4 collares de Nicolle y cada uno es más especial que el anterior.', name:'Luisa F.', city:'Barranquilla', emoji:'✨', stars:5, badge:'Superfan' }
+    ],
+    urgenciaTitulo: '¡Joyería artesanal por tiempo limitado!',
+    urgenciaSub: 'Las piedras preciosas son escasas. Cada collar es único. ¡Antes de que se agoten!',
+    ctaTitle: '¿Lista para tu collar único?',
+    ctaSub: 'Escríbeme y creamos la joya perfecta para ti. Con las piedras y materiales que más te resuenen.',
+    metaTitle: 'Collares Piedras Preciosas Colombia · Joyas Artesanales · Nicolle Sáenz',
+    metaDesc: 'Collares artesanales con cuarzos, esmeraldas, oro y plata. Joyas únicas hechas a mano. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  },
+  'mochilas-tejidas': {
+    icon: '🎒',
+    title: 'Mochilas Tejidas a Mano',
+    subtitle: 'Narrativa tejida · El espiral como origen',
+    desc: 'La mochila es una narrativa tejida donde se teje el pensamiento y el movimiento. Su punto de partida es el espiral. Crochet artesanal puro.',
+    price: 'Desde $120.000',
+    defaultPrice: 120000,
+    promoText: '🎒 ¡Mochilas con descuento especial esta semana!',
+    waText: 'Hola Nicolle ✨ quiero información sobre tus mochilas tejidas 🎒 ¿cuáles tienes disponibles?',
+    stats: ['$120.000', 'Desde'],
+    tags: ['🎒 Mochilas', '🧶 Crochet', '🌀 Espiral', '🎨 Diseños', '💪 Resistente', '🌿 Artesanal'],
+    benefits: [
+      { icon:'🧶', title:'Crochet auténtico', text:'Tejido en crochet artesanal. Cada punto, cada vuelta, cada asa.' },
+      { icon:'🌀', title:'El espiral sagrado', text:'El diseño nace del espiral, símbolo de movimiento y vida.' },
+      { icon:'💪', title:'Súper resistente', text:'Hilos de alta calidad. Soporta el peso de tu día a día.' },
+      { icon:'🎨', title:'Colores vivos', text:'Paleta de colores amplia. Desde neutros hasta vivos y tropicales.' }
+    ],
+    testimonials: [
+      { text:'Mi mochila ya tiene 2 años y está perfecta. El tejido es tan resistente que nunca se ha deshilachado. Vale cada peso.', name:'Andrea C.', city:'Manizales', emoji:'🎒', stars:5, badge:'Compra verificada' },
+      { text:'La mochila que me hizo Nicolle tiene los colores de la bandera de mi pueblo. Un tesoro que llevo a todos lados.', name:'Isabella T.', city:'Pereira', emoji:'🌈', stars:5, badge:'Personalizada' },
+      { text:'La pedí personalizada con el nombre de mi bebé y quedó espectacular. Nicolle tiene un talento único.', name:'Camila R.', city:'Medellín', emoji:'💛', stars:5, badge:'Diseño especial' }
+    ],
+    urgenciaTitulo: '¡Mochilas tejidas · Stock limitado!',
+    urgenciaSub: 'Cada mochila toma semanas de trabajo artesanal. Las piezas disponibles son pocas. ¡Reserva la tuya!',
+    ctaTitle: '¿Lista para tu mochila única?',
+    ctaSub: 'Escríbeme y diseñamos juntas la mochila perfecta. Con los colores y el diseño de tu alma.',
+    metaTitle: 'Mochilas Tejidas Colombia · Crochet Artesanal · Nicolle Sáenz',
+    metaDesc: 'Mochilas tejidas en crochet artesanal. Diseño exclusivo con el espiral como origen. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  },
+  'cuellos-bufandas': {
+    icon: '🧣',
+    title: 'Cuellos & Bufandas Tejidas',
+    subtitle: 'Abrigan caminos · Fibras naturales a mano',
+    desc: 'Tejidas a mano con fibras naturales y sintéticas premium. Cada cuello y bufanda abraza tus hombros con amor artesanal y calidez real.',
+    price: 'Desde $40.000',
+    defaultPrice: 40000,
+    promoText: '🧣 ¡Lleva tu cuello tejido a $40.000 solo hoy!',
+    waText: 'Hola Nicolle ✨ me interesa un cuello o bufanda tejida 🧣 ¿qué diseños tienes?',
+    stats: ['$40.000', 'Desde'],
+    tags: ['🧣 Cuellos', '🌿 Natural', '🧶 Tejido', '❄️ Calidez', '🎨 Colores', '✋ A mano'],
+    benefits: [
+      { icon:'❄️', title:'Calidez real', text:'Fibras seleccionadas para abrigarte sin pesarte. Perfectas para Colombia.' },
+      { icon:'🌿', title:'Fibras naturales', text:'Algodón, lana y mezclas premium. Suaves en tu piel.' },
+      { icon:'🎨', title:'Mil colores', text:'Desde neutros clásicos hasta colores vivos y tropicales.' },
+      { icon:'✋', title:'Tejido exclusivo', text:'Patrones únicos que Nicolle desarrolla para cada temporada.' }
+    ],
+    testimonials: [
+      { text:'El cuello tejido es tan suave que lo uso todos los días. La calidad del hilo es increíble y Nicolle tardó menos de lo esperado.', name:'Natalia G.', city:'Bogotá', emoji:'🧣', stars:5, badge:'Compra verificada' },
+      { text:'Me regalé una bufanda para mi cumpleaños y fue el mejor regalo que me pude dar. Colorida, suave y totalmente única.', name:'Juliana H.', city:'Ibagué', emoji:'🌈', stars:5, badge:'Cliente frecuente' },
+      { text:'Compré 5 bufandas para regalar en Navidad y todos quedaron encantados. Nicolle tiene un talento especial.', name:'Paula S.', city:'Cali', emoji:'💛', stars:5, badge:'Pedido grupal' }
+    ],
+    urgenciaTitulo: '¡Cuellos tejidos · Edición limitada!',
+    urgenciaSub: 'Cada temporada los diseños cambian. Los modelos actuales son únicos. ¡No te quedes sin el tuyo!',
+    ctaTitle: '¿Lista para un abrazo tejido?',
+    ctaSub: 'Escríbeme y elegimos juntas los colores y fibra perfectos para ti.',
+    metaTitle: 'Cuellos y Bufandas Tejidas Colombia · Artesanal · Nicolle Sáenz',
+    metaDesc: 'Cuellos y bufandas tejidas a mano con fibras naturales. Diseños únicos. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  },
+  'productos-organicos': {
+    icon: '🌿',
+    title: 'Productos Orgánicos & Naturales',
+    subtitle: 'Bálsamos · Cremas · Aceites · Cuidado natural',
+    desc: 'Productos de cuidado personal elaborados con ingredientes naturales y orgánicos. Bálsamo labial, cremas artesanales y aceites esenciales puros.',
+    price: 'Desde $15.000',
+    defaultPrice: 15000,
+    promoText: '🌿 ¡Kit de 3 productos orgánicos con precio especial!',
+    waText: 'Hola Nicolle ✨ me interesan tus productos orgánicos 🌿 ¿qué tienes disponible?',
+    stats: ['$15.000', 'Desde'],
+    tags: ['🌿 Natural', '🌸 Orgánico', '💆 Cuidado', '🌺 Sin químicos', '🍃 Puro', '✋ Artesanal'],
+    benefits: [
+      { icon:'🌿', title:'100% natural', text:'Sin parabenos ni químicos agresivos. Solo lo que la naturaleza da.' },
+      { icon:'🌸', title:'Ingredientes orgánicos', text:'Cacao, karité, aceites esenciales y plantas medicinales colombianas.' },
+      { icon:'💆', title:'Multiusos', text:'Para piel, labios, cabello y bienestar. Un producto, mil usos.' },
+      { icon:'🌍', title:'Eco-consciente', text:'Empaque biodegradable. Bueno para ti y para el planeta.' }
+    ],
+    testimonials: [
+      { text:'El bálsamo labial de Nicolle es el mejor que he probado. Natural, suaviza de verdad y tiene un aroma delicioso.', name:'Alejandra M.', city:'Bogotá', emoji:'🌿', stars:5, badge:'Compra verificada' },
+      { text:'La crema hidratante artesanal es un tesoro. Mi piel nunca había estado tan suave. Los ingredientes son puros y huele delicioso.', name:'Sofía L.', city:'Medellín', emoji:'🌸', stars:5, badge:'Cliente frecuente' },
+      { text:'Compré el kit de aceites esenciales y es perfecto para relajarme. Nicolle sabe lo que hace con los ingredientes naturales.', name:'Marcela P.', city:'Armenia', emoji:'💆', stars:5, badge:'Kit especial' }
+    ],
+    urgenciaTitulo: '¡Productos naturales · Producción limitada!',
+    urgenciaSub: 'Elaborados en pequeños lotes artesanales. Cuando se acaban, hay que esperar el próximo batch.',
+    ctaTitle: '¿Lista para cuidarte de forma natural?',
+    ctaSub: 'Escríbeme y te recomiendo los productos perfectos para tu tipo de piel y necesidades.',
+    metaTitle: 'Productos Orgánicos Artesanales Colombia · Nicolle Sáenz',
+    metaDesc: 'Bálsamos, cremas y aceites esenciales artesanales 100% naturales. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  },
+  'talleres-creativos': {
+    icon: '✨',
+    title: 'Talleres Creativos de Tejido',
+    subtitle: 'Macramé & Crochet · Niños y adultos',
+    desc: 'Aprende macramé y crochet con Nicolle en talleres presenciales y virtuales. Para niños y adultos. Descubre la magia de crear con tus manos.',
+    price: 'Consultar precio',
+    defaultPrice: 50000,
+    promoText: '✨ ¡Primer taller con 20% de descuento para nuevos estudiantes!',
+    waText: 'Hola Nicolle ✨ me interesa tomar un taller de macramé/crochet 🧶 ¿cuándo son y cuánto cuestan?',
+    stats: ['Grupos', 'Presencial/Virtual'],
+    tags: ['✨ Talleres', '🪬 Macramé', '🧶 Crochet', '👧 Niños', '👩 Adultos', '🌐 Virtual'],
+    benefits: [
+      { icon:'✨', title:'Aprende desde cero', text:'Sin experiencia previa. Nicolle enseña de forma sencilla y divertida.' },
+      { icon:'🧶', title:'Técnicas reales', text:'Macramé, crochet y mostacilla. Las mismas técnicas de sus piezas.' },
+      { icon:'👨‍👩‍👧', title:'Para toda la familia', text:'Talleres adaptados para niños y adultos. Un plan ideal en familia.' },
+      { icon:'🌐', title:'Presencial o virtual', text:'Elige el formato que mejor se adapte a ti. También por videollamada.' }
+    ],
+    testimonials: [
+      { text:'El taller de macramé fue increíble. En 3 horas aprendí a hacer mi primera manilla. Nicolle es muy paciente y didáctica.', name:'Laura C.', city:'Bogotá', emoji:'✨', stars:5, badge:'Taller presencial' },
+      { text:'Mis hijas tomaron el taller de crochet y fue el mejor plan del fin de semana. Nicolle tiene un don especial para enseñar.', name:'Patricia M.', city:'Facatativá', emoji:'👧', stars:5, badge:'Taller familiar' },
+      { text:'Tomé el taller virtual desde Medellín y fue excelente. La calidad del video, los materiales y la enseñanza son top.', name:'Gabriela R.', city:'Medellín', emoji:'🌐', stars:5, badge:'Taller virtual' }
+    ],
+    urgenciaTitulo: '¡Cupos limitados por taller!',
+    urgenciaSub: 'Los talleres tienen cupo máximo para garantizar atención personalizada. ¡Reserva tu lugar ya!',
+    ctaTitle: '¿Lista para crear con tus manos?',
+    ctaSub: 'Escríbeme y te cuento sobre los próximos talleres. ¡Descubre la magia del tejido artesanal!',
+    metaTitle: 'Talleres Macramé y Crochet Colombia · Nicolle Sáenz · Madrid Cundinamarca',
+    metaDesc: 'Talleres creativos de macramé y crochet para niños y adultos. Presenciales y virtuales. Nicolle Sáenz · Madrid, Cundinamarca, Colombia.'
+  },
+  'piedras-cristales': {
+    icon: '💎',
+    title: 'Piedras & Cristales',
+    subtitle: 'Cuarzos · Esmeraldas · Dijes únicos',
+    desc: 'Cuarzos energizados, esmeraldas colombianas, piedras preciosas y dijes únicos. Cada piedra tiene una historia y una energía especial para ti.',
+    price: 'Desde $20.000',
+    defaultPrice: 20000,
+    promoText: '💎 ¡Piedras energizadas con intención especial esta semana!',
+    waText: 'Hola Nicolle ✨ me interesan tus piedras y cristales 💎 ¿qué tienes disponible?',
+    stats: ['$20.000', 'Desde'],
+    tags: ['💎 Cuarzos', '💚 Esmeraldas', '🔮 Cristales', '✨ Energizados', '🌈 Variedad', '🇨🇴 Colombia'],
+    benefits: [
+      { icon:'💎', title:'Piedras auténticas', text:'Cuarzos, amatistas, esmeraldas y más. Seleccionadas a mano.' },
+      { icon:'✨', title:'Energizadas con intención', text:'Cada piedra pasa por un proceso de limpieza y carga energética.' },
+      { icon:'🇨🇴', title:'Esmeraldas colombianas', text:'Las mejores esmeraldas del mundo, directamente de Colombia.' },
+      { icon:'🎁', title:'Dijes únicos', text:'Combinadas con plata y oro para crear dijes y amuletos especiales.' }
+    ],
+    testimonials: [
+      { text:'Mi cuarzo rosa llegó perfectamente empacado y con una nota hermosa de Nicolle explicando sus propiedades. Un detalle que marca la diferencia.', name:'Valeria O.', city:'Bogotá', emoji:'💎', stars:5, badge:'Compra verificada' },
+      { text:'La esmeralda que compré es genuina y de muy buena calidad. Nicolle conoce perfectamente cada piedra que vende.', name:'Manuela A.', city:'Bucaramanga', emoji:'💚', stars:5, badge:'Experta en cristales' },
+      { text:'Compré un set de cristales para meditación y es exactamente lo que buscaba. Nicolle me ayudó a elegir los más apropiados para mí.', name:'Rebeca T.', city:'Cartagena', emoji:'🔮', stars:5, badge:'Coleccionista' }
+    ],
+    urgenciaTitulo: '¡Piedras únicas · Stock limitado!',
+    urgenciaSub: 'Las piedras genuinas son escasas. Cada lote es diferente. ¡Elige la tuya antes de que se agoten!',
+    ctaTitle: '¿Lista para tu cristal especial?',
+    ctaSub: 'Escríbeme y juntas encontramos la piedra perfecta para tu energía y propósito.',
+    metaTitle: 'Piedras y Cristales Colombia · Cuarzos Esmeraldas · Nicolle Sáenz',
+    metaDesc: 'Cuarzos, esmeraldas colombianas y cristales energizados. Dijes únicos artesanales. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  },
+  'disenos-personalizados': {
+    icon: '🎨',
+    title: 'Diseños Personalizados',
+    subtitle: 'Tu historia tejida a mano · Única para ti',
+    desc: 'Cuéntame tu historia y la tejo. Piezas absolutamente únicas creadas con tu identidad, tus colores y tu esencia. Solo para ti.',
+    price: 'Desde $50.000',
+    defaultPrice: 60000,
+    promoText: '🎨 ¡Diseños personalizados con consultoría gratis esta semana!',
+    waText: 'Hola Nicolle ✨ quiero un diseño personalizado 🎨 ¿puedes hacerme algo único?',
+    stats: ['Único', '100% tuyo'],
+    tags: ['🎨 Personalizado', '💛 Tu historia', '🌈 Tus colores', '🪬 Tu esencia', '✋ A mano', '✨ Único'],
+    benefits: [
+      { icon:'🎨', title:'Diseño desde cero', text:'Nada de plantillas. Tu pieza nace de una conversación contigo.' },
+      { icon:'💛', title:'Tu historia tejida', text:'Incorporamos tus colores, tu nombre, tu símbolo o tu fecha especial.' },
+      { icon:'📐', title:'Tu medida exacta', text:'Talla, largo, ancho. Todo exactamente como tú lo necesitas.' },
+      { icon:'🤝', title:'Proceso colaborativo', text:'Trabajamos juntas. Te mando fotos del proceso en tiempo real.' }
+    ],
+    testimonials: [
+      { text:'Le encargué a Nicolle una manilla con los colores de mi boda y quedó perfecta. Fue el detalle más especial de todo el día.', name:'Camila V.', city:'Bogotá', emoji:'🎨', stars:5, badge:'Boda especial' },
+      { text:'Me hizo una mochila con el diseño de mi pueblo y lloré cuando la vi. Nicolle captura la esencia de lo que le pides perfectamente.', name:'Diana R.', city:'Pasto', emoji:'🌈', stars:5, badge:'Diseño territorial' },
+      { text:'Pedí collares personalizados con el nombre de mis hijas y Nicolle los hizo tan perfectos que les encantan a todos.', name:'Adriana M.', city:'Pereira', emoji:'💛', stars:5, badge:'Familia feliz' }
+    ],
+    urgenciaTitulo: '¡Agenda tu diseño personalizado!',
+    urgenciaSub: 'Nicolle tiene capacidad limitada para pedidos personalizados por mes. ¡Asegura tu turno ya!',
+    ctaTitle: '¿Lista para crear algo único?',
+    ctaSub: 'Cuéntame tu idea. Juntas creamos la pieza perfecta que contará tu historia para siempre.',
+    metaTitle: 'Diseños Personalizados Tejidos Colombia · Nicolle Sáenz · Macramé a Medida',
+    metaDesc: 'Piezas tejidas personalizadas únicas. Manillas, collares y mochilas con tu diseño. Envíos a toda Colombia. Nicolle Sáenz · Madrid, Cundinamarca.'
+  }
+};
+
+const ALL_SERVICES_LIST = Object.entries(SERVICES).map(([slug, data]) => ({ slug, ...data }));
+
+/* ═══ HELPERS ═══ */
+const formatCOP = v => new Intl.NumberFormat('es-CO', { style:'currency', currency:'COP', minimumFractionDigits:0 }).format(v);
+function showToast(m, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.style.borderColor = type==='success' ? 'rgba(46,204,113,.4)' : type==='error' ? 'rgba(231,76,60,.4)' : 'rgba(201,162,39,.18)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+function escHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+function sanitizeMd(s) { return escHtml(s).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'); }
+function pad2(n) { return String(n).padStart(2,'0'); }
+
+/* ═══ DETECT SERVICE ═══ */
+function getSlug() {
+  const params = new URLSearchParams(window.location.search);
+  const s = params.get('s') || params.get('servicio') || '';
+  if (SERVICES[s]) return s;
+  // Try to detect from path
+  const path = window.location.pathname;
+  for (const slug of Object.keys(SERVICES)) {
+    if (path.includes(slug)) return slug;
+  }
+  return 'manillas-pulseras'; // default
+}
+
+const currentSlug = getSlug();
+const SVC = SERVICES[currentSlug];
+
+/* ═══ POPULATE PAGE ═══ */
+function populatePage() {
+  // Meta
+  document.getElementById('page-title').textContent = SVC.metaTitle;
+  document.getElementById('page-desc').setAttribute('content', SVC.metaDesc);
+
+  // Hero
+  document.getElementById('hero-tag-text').innerHTML = `${SVC.icon} Madrid, Cundinamarca · Colombia`;
+  document.getElementById('hero-icon').textContent = SVC.icon;
+  document.getElementById('hero-title').innerHTML = `Nicolle Sáenz<span id="hero-subtitle">${SVC.title}</span>`;
+  document.getElementById('hero-desc').textContent = SVC.subtitle;
+  document.getElementById('hero-promo-text').textContent = SVC.promoText;
+  if (SVC.stats && SVC.stats.length >= 2) {
+    document.getElementById('stat-desde').textContent = SVC.stats[0];
+    document.querySelector('#hero-stats .stat-item:nth-child(2) .stat-label').textContent = SVC.stats[1];
+  }
+
+  // WA buttons
+  const waEncoded = encodeURIComponent(SVC.waText);
+  const waUrl = `https://wa.me/573015967607?text=${waEncoded}`;
+  document.getElementById('hero-wa-btn').href = waUrl;
+  document.getElementById('urgencia-wa-btn').href = waUrl;
+  document.getElementById('cta-wa-btn').href = waUrl;
+  document.getElementById('wa-float').href = waUrl;
+
+  // Banner promo
+  document.getElementById('banner-promo-msg').textContent = SVC.promoText;
+
+  // Galería
+  document.getElementById('galeria-label').textContent = `${SVC.icon} Galería de ${SVC.title}`;
+  document.getElementById('galeria-desc').textContent = SVC.desc;
+
+  // Tags
+  const tagsRow = document.getElementById('tags-row');
+  tagsRow.innerHTML = SVC.tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+  // Beneficios
+  const benefGrid = document.getElementById('benefits-grid');
+  benefGrid.innerHTML = SVC.benefits.map((b, i) => `
+    <div class="benefit-card reveal" style="transition-delay:${i*0.1}s">
+      <span class="benefit-icon">${b.icon}</span>
+      <h3 class="benefit-title">${b.title}</h3>
+      <p class="benefit-text">${b.text}</p>
+    </div>`).join('');
+
+  // Urgencia
+  document.getElementById('urgencia-titulo').innerHTML = SVC.urgenciaTitulo.replace(/(limitado|ahora|agoten|turno|oportunidad)/gi, '<span>$1</span>');
+  document.getElementById('urgencia-sub').textContent = SVC.urgenciaSub;
+
+  // Testimonios
+  const testiGrid = document.getElementById('testi-grid');
+  testiGrid.innerHTML = SVC.testimonials.map((t, i) => `
+    <div class="testi-card reveal" style="transition-delay:${i*0.12}s">
+      <div class="testi-stars">${'⭐'.repeat(t.stars)}</div>
+      <p class="testi-text">${t.text}</p>
+      <div class="testi-autor">
+        <div class="testi-avatar">${t.emoji}</div>
+        <div>
+          <div class="testi-name">${t.name}</div>
+          <div class="testi-city">📍 ${t.city}</div>
+        </div>
+      </div>
+      ${t.badge ? `<div class="testi-badge">✓ ${t.badge}</div>` : ''}
+    </div>`).join('');
+
+  // CTA final
+  document.getElementById('cta-title').innerHTML = SVC.ctaTitle.replace(/(única|único|natural|creamos|especial)/gi, '<span>$1</span>');
+  document.getElementById('cta-sub').textContent = SVC.ctaSub;
+
+  // Otros servicios
+  const carousel = document.getElementById('otros-carousel');
+  carousel.innerHTML = ALL_SERVICES_LIST
+    .filter(s => s.slug !== currentSlug)
+    .map(s => `
+      <a href="/landing?s=${s.slug}" class="otro-card" aria-label="${s.title}">
+        <span class="otro-icon">${s.icon}</span>
+        <div class="otro-title">${s.title}</div>
+        <div class="otro-price">${s.price}</div>
+        <span class="otro-arrow">Ver →</span>
+      </a>`).join('');
+}
+
+/* ═══ CUENTA REGRESIVA ═══ */
+function initCountdowns() {
+  // Obtener o crear el deadline (48 horas desde la primera visita al servicio)
+  const key = `promo_deadline_${currentSlug}`;
+  let deadline = localStorage.getItem(key);
+  if (!deadline || Date.now() > parseInt(deadline)) {
+    // Si expiró, renovar
+    deadline = Date.now() + 48 * 60 * 60 * 1000;
+    localStorage.setItem(key, String(deadline));
+  }
+
+  function updateBannerCountdown() {
+    const diff = parseInt(deadline) - Date.now();
+    if (diff <= 0) {
+      document.getElementById('b-hh').textContent = '00';
+      document.getElementById('b-mm').textContent = '00';
+      document.getElementById('b-ss').textContent = '00';
+      return;
+    }
+    const h = Math.floor((diff / 3600000) % 24);
+    const m = Math.floor((diff / 60000) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    document.getElementById('b-hh').textContent = pad2(h);
+    document.getElementById('b-mm').textContent = pad2(m);
+    document.getElementById('b-ss').textContent = pad2(s);
+  }
+
+  function updateBigCountdown() {
+    const diff = parseInt(deadline) - Date.now();
+    if (diff <= 0) {
+      ['cd-dias','cd-horas','cd-min','cd-seg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '00';
+      });
+      return;
+    }
+    const days = Math.floor(diff / 86400000);
+    const hrs = Math.floor((diff / 3600000) % 24);
+    const min = Math.floor((diff / 60000) % 60);
+    const sec = Math.floor((diff / 1000) % 60);
+    const dEl = document.getElementById('cd-dias');
+    const hEl = document.getElementById('cd-horas');
+    const mEl = document.getElementById('cd-min');
+    const sEl = document.getElementById('cd-seg');
+    if (dEl) dEl.textContent = pad2(days);
+    if (hEl) hEl.textContent = pad2(hrs);
+    if (mEl) mEl.textContent = pad2(min);
+    if (sEl) {
+      // Animate on change
+      if (sEl.textContent !== pad2(sec)) {
+        sEl.style.transform = 'scale(1.18)';
+        sEl.style.color = 'var(--oro-suave)';
+        setTimeout(() => { sEl.style.transform = ''; sEl.style.color = ''; }, 200);
+      }
+      sEl.textContent = pad2(sec);
+    }
+  }
+
+  updateBannerCountdown();
+  updateBigCountdown();
+  setInterval(() => { updateBannerCountdown(); updateBigCountdown(); }, 1000);
+}
+
+/* ═══ BANNER CLOSE ═══ */
+document.getElementById('banner-close-btn').addEventListener('click', () => {
+  const banner = document.getElementById('promo-banner');
+  banner.style.height = banner.offsetHeight + 'px';
+  banner.style.transition = 'height .35s ease, opacity .35s ease, padding .35s ease';
+  banner.style.height = '0';
+  banner.style.opacity = '0';
+  banner.style.padding = '0';
+  banner.style.overflow = 'hidden';
+  document.getElementById('main-nav').classList.remove('with-banner');
+  setTimeout(() => { banner.style.display = 'none'; }, 360);
+});
+
+/* ═══ CARRITO (idéntico al index) ═══ */
+let carrito = [];
+function saveCarrito() {
+  try { localStorage.setItem('carrito_nicolle', JSON.stringify(carrito)); } catch(e) {}
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const items = document.getElementById('cartItems');
+  const count = document.getElementById('cartCount');
+  const total = document.getElementById('totalAmount');
+  const subtotal = document.getElementById('subtotalAmount');
+  const totalSection = document.getElementById('cartTotalSection');
+  let sum = 0, qty = 0;
+  carrito.forEach(i => { sum += i.precio * i.cantidad; qty += i.cantidad; });
+  count.textContent = qty;
+  count.style.display = qty > 0 ? 'flex' : 'none';
+  if (total) total.textContent = formatCOP(sum) + ' COP';
+  if (subtotal) subtotal.textContent = formatCOP(sum);
+  if (totalSection) totalSection.style.display = carrito.length ? 'block' : 'none';
+  if (!carrito.length) {
+    items.innerHTML = `<div class="cart-empty-state"><div class="cart-empty-icon">🛒</div><div class="cart-empty-text">Tu carrito está vacío<br/><span style="opacity:.6">Agrega alguna de las creaciones de Nicolle ✨</span></div></div>`;
+    return;
+  }
+  items.innerHTML = '';
+  carrito.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'cart-item';
+    const imgEl = item.url ? `<img class="cart-item-img" src="${escHtml(item.url)}" alt="${escHtml(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+    d.innerHTML = `${imgEl}<div class="cart-item-img-placeholder" style="${item.url?'display:none':''}">🪬</div>
+      <div class="cart-item-info">
+        <div class="cart-item-title">${escHtml(item.nombre)}</div>
+        <div class="cart-item-price-line">${formatCOP(item.precio)} c/u</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" data-idx="${i}" data-action="minus">−</button>
+          <span class="qty-num">${item.cantidad}</span>
+          <button class="qty-btn" data-idx="${i}" data-action="plus">+</button>
+        </div>
+      </div>
+      <div class="cart-item-right">
+        <div class="cart-item-subtotal">${formatCOP(item.precio * item.cantidad)}</div>
+        <button class="cart-item-remove" data-idx="${i}">✕</button>
+      </div>`;
+    items.appendChild(d);
+  });
+  items.querySelectorAll('.qty-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = +btn.dataset.idx;
+      if (btn.dataset.action === 'plus') carrito[idx].cantidad++;
+      else { carrito[idx].cantidad--; if (carrito[idx].cantidad <= 0) carrito.splice(idx, 1); }
+      saveCarrito();
+    });
+  });
+  items.querySelectorAll('.cart-item-remove').forEach(btn => {
+    btn.addEventListener('click', () => { carrito.splice(+btn.dataset.idx, 1); saveCarrito(); showToast('🗑️ Producto eliminado'); });
+  });
+}
+
+function agregarAlCarrito(nombre, precio, url, icon='') {
+  if (!nombre || !precio) return;
+  const ex = carrito.find(x => x.url === url && x.nombre === nombre);
+  if (ex) { ex.cantidad++; } else { carrito.push({ nombre, precio: +precio, cantidad: 1, url, icon }); }
+  saveCarrito();
+  showToast(`✨ ${nombre} agregado al carrito`, 'success');
+  const cf = document.getElementById('cartFloat');
+  cf.style.transform = 'scale(1.25) rotate(-8deg)';
+  setTimeout(() => { cf.style.transform = ''; }, 250);
+}
+
+function vaciarCarrito() {
+  if (carrito.length && confirm('¿Vaciar todo el carrito?')) { carrito = []; saveCarrito(); showToast('🧹 Carrito vaciado'); }
+}
+
+async function procesarPago() {
+  if (!carrito.length) { showToast('🛒 Tu carrito está vacío'); return; }
+  const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+  showToast('💳 Redirigiendo a la pasarela de pagos...');
+  try {
+    const r = await fetch('/api/create-payment', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ amount: total, carrito }) });
+    const d = await r.json();
+    if (d.success && d.payment_url) { window.location.href = d.payment_url; }
+    else showToast('❌ ' + (d.error || 'Intenta de nuevo'), 'error');
+  } catch(e) { showToast('⚠️ Error de conexión', 'error'); }
+}
+
+function openCart() { document.getElementById('cartPanel').classList.add('open'); document.getElementById('cartOverlay').classList.add('open'); }
+function closeCart() { document.getElementById('cartPanel').classList.remove('open'); document.getElementById('cartOverlay').classList.remove('open'); }
+
+/* ═══ IMÁGENES (idéntico al index) ═══ */
+async function loadImages() {
+  try {
+    const r = await fetch(`/api/images/${currentSlug}`);
+    const d = await r.json();
+    const gallery = document.getElementById('main-gallery');
+    const emptyState = document.getElementById('gallery-empty');
+    if (d.success && d.images && d.images.length) {
+      emptyState.style.display = 'none';
+      gallery.style.display = 'grid';
+      renderGallery(d.images);
+    } else {
+      gallery.style.display = 'none';
+      emptyState.style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('main-gallery').style.display = 'none';
+    document.getElementById('gallery-empty').style.display = 'block';
+  }
+}
+
+function renderGallery(images) {
+  const grid = document.getElementById('main-gallery');
+  grid.innerHTML = '';
+  images.forEach(img => {
+    const url = img.url;
+    const nombre = img.nombre || SVC.title;
+    const precio = img.precio || SVC.defaultPrice;
+    const wrap = document.createElement('div');
+    wrap.className = 'gallery-img-wrap';
+    wrap.innerHTML = `
+      <img src="${escHtml(url)}" alt="${escHtml(nombre)}" loading="lazy"/>
+      <button class="del-btn" data-pid="${escHtml(img.public_id)}" aria-label="Eliminar">✕</button>
+      <button class="btn-add-cart" aria-label="Agregar al carrito">🛒 Agregar</button>
+      <div class="producto-info-overlay">
+        <span class="producto-nombre">${escHtml(nombre)}</span>
+        <span class="producto-precio">${formatCOP(precio)}</span>
+      </div>`;
+
+    wrap.querySelector('img').addEventListener('click', () => {
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-caption').textContent = nombre + ' · ' + formatCOP(precio);
+      document.getElementById('lightbox').classList.add('show');
+    });
+
+    wrap.querySelector('.btn-add-cart').addEventListener('click', e => {
+      e.stopPropagation();
+      agregarAlCarrito(nombre, precio, url, SVC.icon);
+    });
+
+    wrap.querySelector('.del-btn').addEventListener('click', async e => {
+      e.stopPropagation();
+      const pwd = prompt('🔐 Contraseña de admin:');
+      if (pwd !== 'Nicolle2025') { showToast('🔐 Contraseña incorrecta', 'error'); return; }
+      if (confirm('¿Eliminar esta imagen?')) {
+        try {
+          const r = await fetch('/api/delete-image', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ public_id: img.public_id, password: pwd }) });
+          if ((await r.json()).success) { showToast('🗑️ Imagen eliminada'); loadImages(); }
+          else showToast('⚠️ Error', 'error');
+        } catch(e) { showToast('⚠️ Error', 'error'); }
+      }
+    });
+
+    grid.appendChild(wrap);
+  });
+}
+
+/* ═══ UPLOAD ═══ */
+async function handleFiles(files) {
+  if (!files || !files.length) return;
+  const pwd = prompt('🔐 Contraseña de admin para subir:');
+  if (pwd !== 'Nicolle2025') { showToast('🔐 Contraseña incorrecta', 'error'); return; }
+  const nombre = prompt('📝 NOMBRE del producto:'); if (!nombre) return;
+  const precioStr = prompt('💲 PRECIO del producto (COP):', String(SVC.defaultPrice));
+  if (!precioStr || isNaN(+precioStr)) { showToast('❌ Precio inválido', 'error'); return; }
+  const umsg = document.getElementById('upload-msg-main');
+  let done = 0;
+  for (const file of Array.from(files).slice(0, 10)) {
+    const fd = new FormData();
+    fd.append('file', file); fd.append('password', pwd);
+    fd.append('nombre', nombre); fd.append('precio', precioStr);
+    try {
+      const r = await fetch(`/api/upload/${currentSlug}`, { method:'POST', body: fd });
+      const d = await r.json();
+      if (d.success) { done++; showToast(`✨ ${d.nombre || nombre} agregado`, 'success'); }
+      else showToast('❌ ' + (d.error || 'Error al subir'), 'error');
+    } catch(e) { showToast('⚠️ Error de red', 'error'); }
+  }
+  if (done) {
+    if (umsg) { umsg.textContent = `✓ ${done} foto(s) subida(s)`; umsg.className = 'upload-msg show'; setTimeout(() => umsg.classList.remove('show'), 3000); }
+    loadImages();
+  }
+}
+
+/* ═══ CHAT (idéntico al index) ═══ */
+let chatOpen = false, chatHistory = [];
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-window').classList.toggle('open', chatOpen);
+  if (chatOpen) document.getElementById('chat-input').focus();
+}
+function clearChat() {
+  document.getElementById('chat-msgs').innerHTML = '<div id="chat-typing"><span></span><span></span><span></span></div>';
+  chatHistory = [];
+  sendWelcome();
+}
+function addMsg(text, role) {
+  const msgs = document.getElementById('chat-msgs'), typing = document.getElementById('chat-typing');
+  const d = document.createElement('div'); d.className = 'cm ' + role;
+  d.innerHTML = `<div class="cm-av">${role==='bot'?'🌀':'👤'}</div><div class="cm-bubble">${sanitizeMd(text)}</div>`;
+  msgs.insertBefore(d, typing); msgs.scrollTop = msgs.scrollHeight;
+  chatHistory.push({ role, content: text });
+}
+function showTyping(v) { const t = document.getElementById('chat-typing'); t.className = v ? 'show' : ''; if (v) document.getElementById('chat-msgs').scrollTop = 99999; }
+function sendWelcome() {
+  const h = new Date().getHours(), s = h<12 ? '¡Buenos días' : h<19 ? '¡Buenas tardes' : '¡Buenas noches';
+  addMsg(`${s}! 😊✨\n\nSoy el asistente de **Nicolle Sáenz** 💛\nEstás viendo: **${SVC.title}**\n\n${SVC.promoText}\n\n¿Quieres ver disponibilidad, personalizar o pagar? ¡Te ayudo! 🌿`, 'bot');
+}
+async function sendMsg() {
+  const inp = document.getElementById('chat-input'), text = inp.value.trim();
+  if (!text) return; addMsg(text, 'user'); inp.value = ''; showTyping(true);
+  try {
+    const r = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ message: text, history: chatHistory.slice(-10) }) });
+    const d = await r.json(); showTyping(false);
+    addMsg(d.response || '💛 Escríbeme por WhatsApp al **301 596 7607** y te ayudo personalmente.', 'bot');
+  } catch(e) { showTyping(false); addMsg('⚠️ Error de conexión. WhatsApp: **301 596 7607**', 'bot'); }
+}
+
+/* ═══ CURSOR ═══ */
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+document.querySelectorAll('a,button,.otro-card,.gallery-img-wrap,.btn-add-cart,#chat-sun,.cart-float').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+/* ═══ REVEAL ═══ */
+function setupReveal() {
+  document.querySelectorAll('.reveal').forEach(el => {
+    new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .08 }).observe(el);
+  });
+}
+
+/* ═══ NAV BANNER OFFSET ═══ */
+function updateNavOffset() {
+  const banner = document.getElementById('promo-banner');
+  if (banner && banner.offsetHeight > 0) {
+    document.getElementById('main-nav').classList.add('with-banner');
+  }
+}
+
+/* ═══ EVENTOS ═══ */
+document.getElementById('chat-sun').addEventListener('click', toggleChat);
+document.getElementById('chat-send').addEventListener('click', sendMsg);
+document.getElementById('chat-input').addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+document.querySelectorAll('.cq-btn').forEach(btn => { btn.addEventListener('click', () => { document.getElementById('chat-input').value = btn.dataset.q; sendMsg(); }); });
+document.addEventListener('click', e => {
+  const win = document.getElementById('chat-window'), sun = document.getElementById('chat-sun');
+  if (chatOpen && !win.contains(e.target) && !sun.contains(e.target)) toggleChat();
+});
+document.getElementById('cartFloat').addEventListener('click', openCart);
+document.getElementById('cartClose').addEventListener('click', closeCart);
+document.getElementById('cartOverlay').addEventListener('click', closeCart);
+document.getElementById('clearCartBtn').addEventListener('click', vaciarCarrito);
+document.getElementById('checkoutBtn').addEventListener('click', procesarPago);
+document.getElementById('lightbox-close').onclick = () => document.getElementById('lightbox').classList.remove('show');
+document.getElementById('lightbox').onclick = e => { if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('show'); };
+
+// Upload zone
+const uz = document.getElementById('upload-zone-main');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag-over'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('drag-over'));
+uz.addEventListener('drop', e => { e.preventDefault(); uz.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+document.getElementById('upload-input-main').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+
+/* ═══ INIT ═══ */
+try { const s = localStorage.getItem('carrito_nicolle'); if (s) carrito = JSON.parse(s); } catch(e) {}
+populatePage();
+updateNavOffset();
+initCountdowns();
+updateCartUI();
+loadImages();
+sendWelcome();
+setupReveal();
+</script>
+</body>
+</html>
