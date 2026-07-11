@@ -440,6 +440,44 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   .hero-nombre{font-size:1.5rem}
   #promo-banner .banner-text{display:none}
 }
+
+/* ═══════════════════════════════════
+   🎬 HERO VIDEO CINEMATOGRÁFICO
+═══════════════════════════════════ */
+#hero-video-wrap{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--azul);will-change:transform,opacity}
+#hero-video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;width:auto;height:auto;
+  transform:translate(-50%,-50%) scale(1.02);object-fit:cover;
+  filter:brightness(.42) saturate(1.25) contrast(1.05);
+  animation:heroKenBurns 22s ease-in-out infinite alternate;
+  transition:opacity 1.2s ease;opacity:0}
+#hero-video.loaded{opacity:1}
+@keyframes heroKenBurns{0%{transform:translate(-50%,-50%) scale(1.02)}100%{transform:translate(-50%,-50%) scale(1.14)}}
+.hero-video-overlay{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(4,13,30,.55) 0%,rgba(4,13,30,.22) 30%,rgba(4,13,30,.55) 68%,var(--azul) 100%),
+    radial-gradient(ellipse 70% 55% at 50% 40%,rgba(201,162,39,.16) 0%,transparent 70%)}
+#hero-video-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.025) 3px)}
+
+.hero-scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;text-decoration:none;
+  opacity:.75;transition:opacity .3s,transform .3s;cursor:none}
+.hero-scroll-cue:hover{opacity:1;transform:translateX(-50%) translateY(4px)}
+.hero-scroll-cue span{font-family:'Raleway',sans-serif;font-size:.6rem;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--oro-suave)}
+.hero-scroll-mouse{width:24px;height:38px;border:1.5px solid rgba(201,162,39,.6);border-radius:14px;
+  display:flex;justify-content:center;padding-top:6px}
+.hero-scroll-dot{width:4px;height:8px;border-radius:2px;background:var(--oro);animation:scrollDot 1.8s ease-in-out infinite}
+@keyframes scrollDot{0%{opacity:1;transform:translateY(0)}70%{opacity:0;transform:translateY(10px)}100%{opacity:0;transform:translateY(0)}}
+
+@media(prefers-reduced-motion:reduce){
+  #hero-video{animation:none!important}
+  .hero-scroll-dot{animation:none!important}
+}
+@media(max-width:720px){
+  .hero-scroll-cue{bottom:14px}
+  .hero-scroll-mouse{width:20px;height:32px}
+}
 </style>
 </head>
 <body>
@@ -624,6 +662,10 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
 
 <!-- ═══ HERO ═══ -->
 <section id="hero">
+  <div id="hero-video-wrap" aria-hidden="true">
+    <video id="hero-video" autoplay muted loop playsinline preload="auto"></video>
+    <div class="hero-video-overlay"></div>
+  </div>
   <svg id="hero-mandala" viewBox="0 0 900 900" fill="none" aria-hidden="true">
     <g stroke="#c9a227">
       <circle cx="450" cy="450" r="430" stroke-width=".8"/>
@@ -671,6 +713,10 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
     <div class="stat-item"><div class="stat-num" id="stat-desde">$25.000</div><div class="stat-label">Desde</div></div>
     <div class="stat-item"><div class="stat-num">🇨🇴</div><div class="stat-label">Envíos Colombia</div></div>
   </div>
+  <a href="#galeria-section" class="hero-scroll-cue" aria-label="Desplázate para ver la galería">
+    <span>Descubre</span>
+    <div class="hero-scroll-mouse"><div class="hero-scroll-dot"></div></div>
+  </a>
 </section>
 
 <div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q100 5 200 25 Q300 45 400 25 Q500 5 600 25 Q700 45 800 25 Q900 5 1000 25 Q1100 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".22"/></svg></div>
@@ -1090,6 +1136,19 @@ const SERVICES = {
   }
 };
 
+/* ═══ VIDEOS HERO POR SERVICIO (se fusionan con SERVICES sin tocar el objeto original) ═══ */
+const SERVICE_VIDEOS = {
+  'manillas-pulseras':      { video:'https://assets.mixkit.co/videos/47075/47075-360.mp4',  poster:'https://assets.mixkit.co/videos/47075/47075-thumb-360-2.jpg' },
+  'collares-joyas':         { video:'https://assets.mixkit.co/videos/49162/49162-360.mp4',  poster:'https://assets.mixkit.co/videos/49162/49162-thumb-360-2.jpg' },
+  'mochilas-tejidas':       { video:'https://assets.mixkit.co/videos/4479/4479-360.mp4',    poster:'https://assets.mixkit.co/videos/4479/4479-thumb-360-0.jpg' },
+  'cuellos-bufandas':       { video:'https://assets.mixkit.co/videos/51013/51013-360.mp4',  poster:'https://assets.mixkit.co/videos/51013/51013-thumb-360-0.jpg' },
+  'productos-organicos':    { video:'https://assets.mixkit.co/videos/47885/47885-360.mp4',  poster:'https://assets.mixkit.co/videos/47885/47885-thumb-360-0.jpg' },
+  'talleres-creativos':     { video:'https://assets.mixkit.co/videos/52373/52373-360.mp4',  poster:'https://assets.mixkit.co/videos/52373/52373-thumb-360-0.jpg' },
+  'piedras-cristales':      { video:'https://assets.mixkit.co/videos/4175/4175-360.mp4',    poster:'https://assets.mixkit.co/videos/4175/4175-thumb-360-0.jpg' },
+  'disenos-personalizados': { video:'https://assets.mixkit.co/videos/52234/52234-360.mp4',  poster:'https://assets.mixkit.co/videos/52234/52234-thumb-360-0.jpg' }
+};
+Object.keys(SERVICE_VIDEOS).forEach(slug => { if (SERVICES[slug]) Object.assign(SERVICES[slug], SERVICE_VIDEOS[slug]); });
+
 const ALL_SERVICES_LIST = Object.entries(SERVICES).map(([slug, data]) => ({ slug, ...data }));
 
 /* ═══ HELPERS ═══ */
@@ -1136,6 +1195,21 @@ function populatePage() {
   if (SVC.stats && SVC.stats.length >= 2) {
     document.getElementById('stat-desde').textContent = SVC.stats[0];
     document.querySelector('#hero-stats .stat-item:nth-child(2) .stat-label').textContent = SVC.stats[1];
+  }
+
+  // Video hero cinematográfico
+  const heroVideo = document.getElementById('hero-video');
+  if (heroVideo && SVC.video) {
+    heroVideo.poster = SVC.poster || '';
+    heroVideo.src = SVC.video;
+    heroVideo.load();
+    heroVideo.addEventListener('loadeddata', () => heroVideo.classList.add('loaded'), { once:true });
+    const playPromise = heroVideo.play();
+    if (playPromise && playPromise.catch) playPromise.catch(() => {});
+    heroVideo.addEventListener('error', () => {
+      const wrap = document.getElementById('hero-video-wrap');
+      if (wrap) wrap.style.display = 'none';
+    }, { once:true });
   }
 
   // WA buttons
@@ -1560,6 +1634,28 @@ document.querySelectorAll('a,button,.otro-card,.gallery-img-wrap,.btn-add-cart,#
   el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
 });
 
+/* ═══ PARALLAX DEL VIDEO HERO ═══ */
+function setupHeroParallax() {
+  const wrap = document.getElementById('hero-video-wrap');
+  const hero = document.getElementById('hero');
+  if (!wrap || !hero) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ticking = false;
+  function update() {
+    const rect = hero.getBoundingClientRect();
+    const heroHeight = hero.offsetHeight || 1;
+    const scrolled = Math.min(Math.max(-rect.top, 0), heroHeight);
+    const progress = scrolled / heroHeight;
+    wrap.style.transform = `translateY(${scrolled * 0.35}px)`;
+    wrap.style.opacity = String(1 - progress * 0.75);
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+  }, { passive:true });
+  update();
+}
+
 /* ═══ REVEAL ═══ */
 function setupReveal() {
   document.querySelectorAll('.reveal').forEach(el => {
@@ -1610,6 +1706,7 @@ updateCartUI();
 loadImages();
 sendWelcome();
 setupReveal();
+setupHeroParallax();
 </script>
 </body>
 </html>
