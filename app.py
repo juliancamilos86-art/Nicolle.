@@ -33,7 +33,7 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(hours=24),
     MAX_CONTENT_LENGTH=10 * 1024 * 1024
 )
-CORS(app)
+CORS(app, supports_credentials=True)
 
 REQUIRED_ENV_VARS = [
     "SECRET_KEY","CLOUDINARY_CLOUD_NAME","CLOUDINARY_API_KEY",
@@ -113,11 +113,16 @@ def init_database():
             cur.execute('''CREATE TABLE IF NOT EXISTS processed_webhooks (
                 transaction_id TEXT PRIMARY KEY, reference TEXT,
                 processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
+            cur.execute('''CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL, salt TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_productos_categoria ON productos(categoria)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_productos_sku ON productos(sku)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_orders_reference ON orders(reference)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_pending_reference ON pending_orders(reference)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_pending_expires ON pending_orders(expires_at)')
+            cur.execute('CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)')
             conn.commit()
             print("✅ Base de datos inicializada")
             limpiar_ordenes_expiradas()
@@ -154,6 +159,72 @@ def anonimizar_ip(ip):
 def sanitize_input(text, max_length=500):
     if not text: return ""
     return text[:max_length].replace('<','').replace('>','')
+
+# ============================================================
+# 👤 USUARIOS (login / registro)
+# ============================================================
+EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+
+def hash_password(password, salt=None):
+    """Hashea una contraseña con el mismo esquema (PBKDF2-SHA256) que ya usas
+    para UPLOAD_PASSWORD, pero con una sal aleatoria distinta por usuario."""
+    if salt is None:
+        salt = secrets.token_hex(16)
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100000).hex()
+    return pwd_hash, salt
+
+def verify_password(password, salt, stored_hash):
+    computed, _ = hash_password(password, salt)
+    return hmac.compare_digest(computed, stored_hash)
+
+def crear_usuario(name, identificador, password):
+    """identificador = correo o celular. Devuelve el id del usuario o None si ya existe."""
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor() as cur:
+            pwd_hash, salt = hash_password(password)
+            cur.execute('''INSERT INTO users (name, email, password_hash, salt)
+                VALUES (%s,%s,%s,%s) RETURNING id''',
+                (name, identificador.lower(), pwd_hash, salt))
+            user_id = cur.fetchone()[0]
+            conn.commit()
+            return user_id
+    except psycopg2.errors.UniqueViolation:
+        conn.rollback(); return None
+    except Exception as e:
+        conn.rollback(); print(f"Error creando usuario: {e}"); return None
+    finally:
+        db_pool.return_connection(conn)
+
+def obtener_usuario_por_email(identificador):
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute('SELECT id, name, email, password_hash, salt FROM users WHERE email=%s',
+                (identificador.lower(),))
+            row = cur.fetchone()
+            return dict(row) if row else None
+    finally:
+        db_pool.return_connection(conn)
+
+def obtener_usuario_por_id(user_id):
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute('SELECT id, name, email FROM users WHERE id=%s', (user_id,))
+            row = cur.fetchone()
+            return dict(row) if row else None
+    finally:
+        db_pool.return_connection(conn)
+
+def login_required(f):
+    """Decorador para proteger rutas futuras (historial de pedidos, perfil, etc.)."""
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if not session.get("user_id"):
+            return jsonify({"success": False, "error": "Debes iniciar sesión"}), 401
+        return f(*args, **kwargs)
+    return decorated
 
 # ============================================================
 # ✅ URL DE WOMPI — usando /p/ (checkout hosted) con public-key
@@ -355,6 +426,89 @@ def serve_logo(): return send_file('logo.jpeg', mimetype='image/jpeg')
 
 @app.route("/api/health")
 def health(): return jsonify({"status": "ok"})
+
+# ============================================================
+# 👤 AUTENTICACIÓN (Login / Registro)
+# ============================================================
+@app.route("/api/auth/register", methods=["POST"])
+def auth_register():
+    try:
+        data = request.get_json(force=True) or {}
+        name = sanitize_input((data.get("name") or "").strip(), 100)
+        identificador = sanitize_input((data.get("email") or "").strip(), 190)
+        password = data.get("password") or ""
+
+        if len(name) < 2:
+            return jsonify({"success": False, "error": "Ingresa tu nombre completo"}), 400
+        if len(identificador) < 4:
+            return jsonify({"success": False, "error": "Ingresa un correo o celular válido"}), 400
+        if len(password) < 6:
+            return jsonify({"success": False, "error": "La contraseña debe tener al menos 6 caracteres"}), 400
+
+        if obtener_usuario_por_email(identificador):
+            return jsonify({"success": False, "error": "Ya existe una cuenta con ese correo o celular"}), 409
+
+        user_id = crear_usuario(name, identificador, password)
+        if not user_id:
+            return jsonify({"success": False, "error": "Ya existe una cuenta con ese correo o celular"}), 409
+
+        session.clear()
+        session["user_id"] = user_id
+        session["user_name"] = name
+        session.permanent = True
+
+        return jsonify({
+            "success": True,
+            "token": secrets.token_hex(16),
+            "user": {"name": name, "email": identificador.lower()}
+        })
+    except Exception as e:
+        print(f"Error registro: {e}")
+        return jsonify({"success": False, "error": "Error interno, intenta de nuevo"}), 500
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login():
+    try:
+        data = request.get_json(force=True) or {}
+        identificador = sanitize_input((data.get("email") or "").strip(), 190)
+        password = data.get("password") or ""
+
+        if not identificador or not password:
+            return jsonify({"success": False, "error": "Ingresa tu correo/celular y contraseña"}), 400
+
+        usuario = obtener_usuario_por_email(identificador)
+        if not usuario or not verify_password(password, usuario["salt"], usuario["password_hash"]):
+            return jsonify({"success": False, "error": "Correo o contraseña incorrectos"}), 401
+
+        session.clear()
+        session["user_id"] = usuario["id"]
+        session["user_name"] = usuario["name"]
+        session.permanent = True
+
+        return jsonify({
+            "success": True,
+            "token": secrets.token_hex(16),
+            "user": {"name": usuario["name"], "email": usuario["email"]}
+        })
+    except Exception as e:
+        print(f"Error login: {e}")
+        return jsonify({"success": False, "error": "Error interno, intenta de nuevo"}), 500
+
+@app.route("/api/auth/logout", methods=["POST"])
+def auth_logout():
+    session.clear()
+    return jsonify({"success": True})
+
+@app.route("/api/auth/me", methods=["GET"])
+def auth_me():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"success": False, "error": "No autenticado"}), 401
+    usuario = obtener_usuario_por_id(user_id)
+    if not usuario:
+        session.clear()
+        return jsonify({"success": False, "error": "No autenticado"}), 401
+    return jsonify({"success": True, "user": usuario})
 
 @app.route("/api/chat", methods=["POST"])
 def chat():
