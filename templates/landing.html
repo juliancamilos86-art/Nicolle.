@@ -1747,22 +1747,72 @@ function closeFav() { document.getElementById('favPanel').classList.remove('open
 /* ═══ IMÁGENES (galería premium con skeleton, masonry y lightbox) ═══ */
 let galleryImages = [];
 let lightboxIndex = 0;
+
+/* ❤️ FAVORITOS — SIEMPRE ligados a la cuenta del servidor, JAMÁS al navegador.
+   Así cada persona ve solo SUS favoritos, y al cerrar sesión no queda nada visible. */
 let wishlist = []; // [{url, nombre, precio}]
-try { const w = localStorage.getItem('wishlist_nicolle'); if (w) wishlist = JSON.parse(w); } catch(e) {}
-function saveWishlist() { try { localStorage.setItem('wishlist_nicolle', JSON.stringify(wishlist)); } catch(e) {} }
 function isWished(url) { return wishlist.some(w => w.url === url); }
-function toggleWish(item) {
-  const i = wishlist.findIndex(w => w.url === item.url);
-  if (i === -1) { wishlist.push(item); showToast('❤️ Guardado en favoritos', 'success'); }
-  else { wishlist.splice(i, 1); showToast('Quitado de favoritos'); }
-  saveWishlist();
+
+async function toggleWish(item) {
+  if (!authUser) {
+    showToast('💛 Inicia sesión para guardar tus favoritos');
+    openAuth('login');
+    return;
+  }
+  try {
+    const r = await fetch('/api/favorites/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: item.url, nombre: item.nombre, precio: item.precio })
+    });
+    if (r.status === 401) {
+      wishlist = []; updateAuthUI(); updateFavUI(); refreshWishButtonsUI();
+      showToast('💛 Tu sesión expiró, inicia sesión de nuevo');
+      openAuth('login');
+      return;
+    }
+    const d = await r.json();
+    if (d.success) {
+      wishlist = d.favorites || [];
+      showToast(d.action === 'added' ? '❤️ Guardado en favoritos' : 'Quitado de favoritos', d.action === 'added' ? 'success' : '');
+    } else {
+      showToast(d.error || 'No se pudo actualizar', 'error');
+    }
+  } catch (e) {
+    showToast('⚠️ Error de conexión', 'error');
+  }
   updateFavUI();
+  refreshWishButtonsUI();
 }
+
+/* Trae los favoritos reales del usuario logueado. Si no hay sesión, deja la lista vacía. */
+async function loadFavoritesFromServer() {
+  if (!authUser) { wishlist = []; updateFavUI(); refreshWishButtonsUI(); return; }
+  try {
+    const r = await fetch('/api/favorites');
+    const d = await r.json();
+    wishlist = (r.ok && d.success) ? (d.favorites || []) : [];
+  } catch (e) { wishlist = []; }
+  updateFavUI();
+  refreshWishButtonsUI();
+}
+
+/* Repinta el estado (♥ activo/inactivo) de los corazones ya visibles en pantalla sin recargar todo */
+function refreshWishButtonsUI() {
+  document.querySelectorAll('.wish-btn[data-url]').forEach(btn => {
+    btn.classList.toggle('active', isWished(btn.dataset.url));
+  });
+}
+
 function updateFavUI() {
   const countEl = document.getElementById('navFavCount');
   if (countEl) { countEl.textContent = wishlist.length; countEl.style.display = wishlist.length ? 'flex' : 'none'; }
   const items = document.getElementById('favItems');
   if (!items) return;
+  if (!authUser) {
+    items.innerHTML = `<div class="cart-empty-state"><div class="cart-empty-icon">${pico('heart')}</div><div class="cart-empty-text">Inicia sesión para guardar y ver tus favoritos<br/><span style="opacity:.6">Cada cuenta tiene los suyos ✨</span></div></div>`;
+    return;
+  }
   if (!wishlist.length) {
     items.innerHTML = `<div class="cart-empty-state"><div class="cart-empty-icon">${pico('heart')}</div><div class="cart-empty-text">Aún no tienes favoritos<br/><span style="opacity:.6">Toca el corazón en cualquier pieza ✨</span></div></div>`;
     return;
@@ -1864,7 +1914,7 @@ function renderGallery(images) {
       <button class="del-btn" data-pid="${escHtml(img.public_id)}" aria-label="Eliminar">✕</button>
       <div class="gallery-actions-top">
         <button class="icon-btn-glass quick-view-btn" type="button" aria-label="Vista rápida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></button>
-        <button class="icon-btn-glass wish-btn${wished ? ' active' : ''}" type="button" aria-label="Guardar en favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z"/></svg></button>
+        <button class="icon-btn-glass wish-btn${wished ? ' active' : ''}" type="button" data-url="${escHtml(url)}" aria-label="Guardar en favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z"/></svg></button>
       </div>
       <button class="btn-add-cart" aria-label="Agregar al carrito">🛒 Agregar</button>
       <div class="producto-info-overlay">
@@ -1878,10 +1928,9 @@ function renderGallery(images) {
     wrap.querySelector('.quick-view-btn').addEventListener('click', e => { e.stopPropagation(); openAt(); });
 
     // ❤️ Favoritos
-    wrap.querySelector('.wish-btn').addEventListener('click', e => {
+    wrap.querySelector('.wish-btn').addEventListener('click', async e => {
       e.stopPropagation();
-      toggleWish({ url, nombre, precio });
-      e.currentTarget.classList.toggle('active', isWished(url));
+      await toggleWish({ url, nombre, precio });
     });
 
     // 🛒 Carrito
@@ -1979,7 +2028,7 @@ function showLightboxAt(index) {
     wishBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z"/></svg>`;
   };
   setWishIcon();
-  wishBtn.onclick = () => { toggleWish({ url: img.url, nombre, precio }); setWishIcon(); };
+  wishBtn.onclick = async () => { await toggleWish({ url: img.url, nombre, precio }); setWishIcon(); };
   document.querySelectorAll('.lb-thumb').forEach((t, i) => t.classList.toggle('active', i === lightboxIndex));
 }
 function closeLightbox() { document.getElementById('lightbox').classList.remove('show'); }
@@ -2184,11 +2233,15 @@ function saveAuth(user, token) {
   authUser = Object.assign({}, user, { token });
   try { localStorage.setItem('auth_nicolle', JSON.stringify(authUser)); } catch(e) {}
   updateAuthUI();
+  loadFavoritesFromServer();
 }
 function clearAuth() {
   authUser = null;
   try { localStorage.removeItem('auth_nicolle'); } catch(e) {}
   updateAuthUI();
+  wishlist = [];
+  updateFavUI();
+  refreshWishButtonsUI();
 }
 function updateAuthUI() {
   const label = document.getElementById('navAccountLabel');
@@ -2229,8 +2282,15 @@ async function restoreSession() {
       authUser = Object.assign({}, d.user, { token: (authUser && authUser.token) || '' });
       try { localStorage.setItem('auth_nicolle', JSON.stringify(authUser)); } catch(e) {}
       updateAuthUI();
+    } else {
+      /* La cookie de sesión no es válida (expiró o es de otra persona/navegador):
+         nunca confiar en un authUser "optimista" que haya quedado en localStorage. */
+      authUser = null;
+      try { localStorage.removeItem('auth_nicolle'); } catch(e) {}
+      updateAuthUI();
     }
-  } catch (e) { /* sin conexión o sin sesión: se mantiene el estado local */ }
+  } catch (e) { /* sin conexión: se mantiene el estado local como último recurso */ }
+  loadFavoritesFromServer();
 }
 document.getElementById('authClose').addEventListener('click', closeAuth);
 document.getElementById('authOverlay').addEventListener('click', e => { if (e.target.id === 'authOverlay') closeAuth(); });
