@@ -117,12 +117,19 @@ def init_database():
                 id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL, salt TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
+            cur.execute('''CREATE TABLE IF NOT EXISTS favorites (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                url TEXT NOT NULL, nombre TEXT NOT NULL, precio INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(user_id, url))''')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_productos_categoria ON productos(categoria)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_productos_sku ON productos(sku)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_orders_reference ON orders(reference)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_pending_reference ON pending_orders(reference)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_pending_expires ON pending_orders(expires_at)')
             cur.execute('CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)')
+            cur.execute('CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id)')
             conn.commit()
             print("✅ Base de datos inicializada")
             limpiar_ordenes_expiradas()
@@ -225,6 +232,41 @@ def login_required(f):
             return jsonify({"success": False, "error": "Debes iniciar sesión"}), 401
         return f(*args, **kwargs)
     return decorated
+
+# ============================================================
+# ❤️ FAVORITOS (ligados al usuario autenticado, NO al navegador)
+# ============================================================
+def obtener_favoritos(user_id):
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute('''SELECT url, nombre, precio FROM favorites
+                WHERE user_id=%s ORDER BY created_at DESC''', (user_id,))
+            return [dict(r) for r in cur.fetchall()]
+    finally:
+        db_pool.return_connection(conn)
+
+def toggle_favorito(user_id, url, nombre, precio):
+    """Si ya existe lo elimina, si no existe lo agrega. Devuelve ('added'|'removed', lista_actual)."""
+    conn = db_pool.get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute('SELECT 1 FROM favorites WHERE user_id=%s AND url=%s', (user_id, url))
+            existe = cur.fetchone() is not None
+            if existe:
+                cur.execute('DELETE FROM favorites WHERE user_id=%s AND url=%s', (user_id, url))
+                accion = 'removed'
+            else:
+                cur.execute('''INSERT INTO favorites (user_id, url, nombre, precio)
+                    VALUES (%s,%s,%s,%s) ON CONFLICT (user_id, url) DO NOTHING''',
+                    (user_id, url, nombre[:150], int(precio) if precio else 0))
+                accion = 'added'
+            conn.commit()
+            return accion
+    except Exception as e:
+        conn.rollback(); print(f"Error toggle favorito: {e}"); return None
+    finally:
+        db_pool.return_connection(conn)
 
 # ============================================================
 # ✅ URL DE WOMPI — usando /p/ (checkout hosted) con public-key
@@ -509,6 +551,42 @@ def auth_me():
         session.clear()
         return jsonify({"success": False, "error": "No autenticado"}), 401
     return jsonify({"success": True, "user": usuario})
+
+# ============================================================
+# ❤️ RUTAS DE FAVORITOS (requieren sesión iniciada)
+# ============================================================
+@app.route("/api/favorites", methods=["GET"])
+@login_required
+def get_favorites():
+    try:
+        favoritos = obtener_favoritos(session["user_id"])
+        return jsonify({"success": True, "favorites": favoritos})
+    except Exception as e:
+        print(f"Error obteniendo favoritos: {e}")
+        return jsonify({"success": False, "error": "Error interno"}), 500
+
+@app.route("/api/favorites/toggle", methods=["POST"])
+@login_required
+def toggle_favorite_route():
+    try:
+        data = request.get_json(force=True) or {}
+        url = sanitize_input((data.get("url") or "").strip(), 500)
+        nombre = sanitize_input((data.get("nombre") or "").strip(), 150)
+        precio = data.get("precio", 0)
+        if not url or not nombre:
+            return jsonify({"success": False, "error": "Producto inválido"}), 400
+        try:
+            precio = int(precio)
+        except (TypeError, ValueError):
+            precio = 0
+        accion = toggle_favorito(session["user_id"], url, nombre, precio)
+        if accion is None:
+            return jsonify({"success": False, "error": "Error interno"}), 500
+        favoritos = obtener_favoritos(session["user_id"])
+        return jsonify({"success": True, "action": accion, "favorites": favoritos})
+    except Exception as e:
+        print(f"Error toggle favorito: {e}")
+        return jsonify({"success": False, "error": "Error interno"}), 500
 
 @app.route("/api/chat", methods=["POST"])
 def chat():
