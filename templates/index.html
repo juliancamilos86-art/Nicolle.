@@ -427,6 +427,111 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   .ig-stats{gap:1.5rem}
   .ig-handle-big{font-size:1.8rem}
 }
+
+/* ═══════════════════════════════════
+   🎬 HERO VIDEO — manos tejiendo
+═══════════════════════════════════ */
+#hero-video-wrap{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--azul);will-change:transform,opacity}
+#hero-video{position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;width:auto;height:auto;
+  transform:translate(-50%,-50%) scale(1.02);object-fit:cover;
+  filter:brightness(.42) saturate(1.25) contrast(1.05);
+  animation:heroKenBurns 22s ease-in-out infinite alternate;
+  transition:opacity 1.2s ease;opacity:0}
+#hero-video.loaded{opacity:1}
+@keyframes heroKenBurns{0%{transform:translate(-50%,-50%) scale(1.02)}100%{transform:translate(-50%,-50%) scale(1.14)}}
+.hero-video-overlay{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(4,13,30,.55) 0%,rgba(4,13,30,.22) 30%,rgba(4,13,30,.55) 68%,var(--azul) 100%),
+    radial-gradient(ellipse 70% 55% at 50% 40%,rgba(201,162,39,.16) 0%,transparent 70%)}
+.hero-video-controls{position:absolute;bottom:26px;right:26px;z-index:2;display:flex;gap:10px}
+.hero-video-toggle{width:42px;height:42px;border-radius:50%;
+  background:rgba(4,13,30,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(201,162,39,.4);display:flex;align-items:center;justify-content:center;
+  cursor:none;transition:all .25s;color:var(--oro-claro);padding:0}
+.hero-video-toggle:hover{background:rgba(201,162,39,.22);border-color:var(--oro);transform:scale(1.08)}
+.hero-video-toggle svg{width:16px;height:16px}
+.hero-scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;text-decoration:none;
+  opacity:.75;transition:opacity .3s;cursor:none}
+.hero-scroll-cue:hover{opacity:1}
+.hero-scroll-cue span{font-family:'Raleway',sans-serif;font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--oro-suave)}
+.hero-scroll-mouse{width:24px;height:38px;border:1.5px solid rgba(201,162,39,.6);border-radius:14px;display:flex;justify-content:center;padding-top:6px}
+.hero-scroll-dot{width:4px;height:8px;border-radius:2px;background:var(--oro);animation:scrollDot 1.8s ease-in-out infinite}
+@keyframes scrollDot{0%{opacity:1;transform:translateY(0)}70%{opacity:0;transform:translateY(10px)}100%{opacity:0;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){ #hero-video{animation:none!important} .hero-scroll-dot{animation:none!important} }
+@media(max-width:720px){
+  .hero-video-controls{bottom:14px;right:14px;gap:8px}
+  .hero-video-toggle{width:36px;height:36px}
+  .hero-scroll-cue{bottom:14px}
+}
+
+/* ═══ ÍCONOS PREMIUM ═══ */
+.pico{display:inline-block;vertical-align:-0.15em;flex-shrink:0}
+
+/* ═══ "Ver todo" en cada card, hacia la landing de la categoría ═══ */
+.card-more{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0 1.2rem 1.2rem;padding:.7rem;border-radius:12px;
+  background:rgba(201,162,39,.06);border:1px solid rgba(201,162,39,.18);color:var(--oro-claro);
+  font-family:'Raleway',sans-serif;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  text-decoration:none;transition:all .25s}
+.card-more:hover{background:rgba(201,162,39,.16);border-color:var(--oro);transform:translateY(-1px)}
+.card-more svg{width:13px;height:13px;transition:transform .25s}
+.card-more:hover svg{transform:translateX(3px)}
+
+/* ═══ Favoritos sobre cada imagen de la galería (cards) ═══ */
+.wish-mini{position:absolute;top:5px;right:5px;z-index:5;width:24px;height:24px;border-radius:7px;
+  background:rgba(4,13,30,.55);backdrop-filter:blur(4px);border:1px solid rgba(201,162,39,.3);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;color:var(--oro-claro)}
+.gallery-img-wrap:hover .wish-mini{opacity:1}
+.wish-mini{opacity:0}
+.wish-mini svg{width:12px;height:12px}
+.wish-mini.active{background:rgba(231,76,60,.3);border-color:rgba(231,76,60,.55);opacity:1}
+.wish-mini.active svg path{fill:#e74c3c;stroke:#e74c3c}
+/* En móvil el corazón siempre visible (no hay :hover confiable) */
+@media(hover:none){.wish-mini{opacity:1}}
+
+/* ═══════════════════════════════════
+   👤 LOGIN / REGISTRO
+═══════════════════════════════════ */
+.auth-overlay{position:fixed;inset:0;z-index:9500;background:rgba(4,13,30,.8);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:center;justify-content:center;padding:1rem}
+.auth-overlay.open{opacity:1;pointer-events:all}
+.auth-modal{width:420px;max-width:100%;background:linear-gradient(160deg,#0b1f3a,#040d1e);border:1px solid rgba(201,162,39,.3);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);padding:2.2rem 2rem 1.8rem;position:relative;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.auth-overlay.open .auth-modal{transform:translateY(0) scale(1)}
+.auth-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.06);border:1px solid rgba(201,162,39,.2);border-radius:50%;width:34px;height:34px;color:var(--crema);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.7;transition:all .2s}
+.auth-close:hover{opacity:1;background:rgba(231,76,60,.15);border-color:rgba(231,76,60,.3);color:var(--rojo)}
+.auth-tabs{display:flex;gap:.4rem;margin-bottom:1.6rem;background:rgba(0,0,0,.25);border-radius:12px;padding:4px}
+.auth-tab{flex:1;text-align:center;padding:.6rem;border-radius:9px;font-family:'Raleway',sans-serif;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--crema);opacity:.55;cursor:pointer;transition:all .25s;border:none;background:none}
+.auth-tab.active{background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);opacity:1;font-weight:700}
+.auth-title{font-family:'Cinzel Decorative',serif;font-size:1.05rem;color:var(--oro-claro);text-align:center;margin-bottom:.35rem;letter-spacing:.03em}
+.auth-subtitle{font-family:'Raleway',sans-serif;font-size:.74rem;color:var(--crema);opacity:.5;text-align:center;margin-bottom:1.6rem}
+.auth-form{display:none;flex-direction:column;gap:1rem}
+.auth-form.active{display:flex}
+.auth-field label{display:block;font-family:'Raleway',sans-serif;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oro-suave);opacity:.7;margin-bottom:.4rem}
+.auth-field input{width:100%;padding:.75rem 1rem;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,39,.2);border-radius:10px;color:var(--crema);font-family:'Raleway',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.auth-field input:focus{border-color:var(--oro)}
+.auth-error{font-family:'Raleway',sans-serif;font-size:.7rem;color:#f87171;text-align:center;min-height:1.1em}
+.auth-submit{margin-top:.2rem;padding:.9rem;border:none;border-radius:12px;background:linear-gradient(135deg,var(--oro),var(--bronce));color:var(--azul);font-family:'Raleway',sans-serif;font-weight:700;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.auth-submit:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,162,39,.4)}
+.auth-submit:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
+.auth-switch{text-align:center;font-family:'Raleway',sans-serif;font-size:.72rem;color:var(--crema);opacity:.6;margin-top:1.3rem}
+.auth-switch a{color:var(--oro-claro);cursor:pointer;text-decoration:underline}
+
+/* Botones de cuenta y favoritos en el nav */
+.nav-account,.nav-fav{display:flex;align-items:center;gap:.35rem;background:rgba(201,162,39,.1);border:1px solid rgba(201,162,39,.25);border-radius:20px;padding:.32rem .85rem;font-size:.62rem;letter-spacing:.1em;color:var(--oro);cursor:pointer;font-family:'Raleway',sans-serif;text-transform:uppercase;transition:all .2s;white-space:nowrap}
+.nav-account:hover,.nav-fav:hover{background:rgba(201,162,39,.2);border-color:var(--oro)}
+.nav-account svg,.nav-fav svg{width:13px;height:13px}
+.fav-count{background:var(--rojo);color:#fff;border-radius:50%;min-width:15px;height:15px;padding:0 3px;font-size:.55rem;display:flex;align-items:center;justify-content:center;margin-left:1px}
+
+/* Panel de favoritos */
+.fav-panel{position:fixed;top:0;right:-440px;width:420px;max-width:96vw;height:100vh;background:linear-gradient(160deg,#071a30,#040d1e);z-index:9000;transition:right .38s cubic-bezier(.4,0,.2,1);box-shadow:-12px 0 60px rgba(0,0,0,.7);display:flex;flex-direction:column;border-left:1px solid rgba(201,162,39,.25)}
+.fav-panel.open{right:0}
+.fav-items{flex:1;overflow-y:auto;padding:1.2rem 1.4rem;scrollbar-width:thin;scrollbar-color:rgba(201,162,39,.15) transparent}
+.fav-item{display:grid;grid-template-columns:56px 1fr auto;gap:.9rem;align-items:center;padding:.95rem 0;border-bottom:1px solid rgba(201,162,39,.07)}
+.fav-item img{width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid rgba(201,162,39,.2)}
+
+@media(max-width:720px){
+  .nav-links{flex-wrap:wrap;justify-content:flex-end;row-gap:.5rem}
+}
+
 </style>
 </head>
 <body>
@@ -529,6 +634,66 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   </div>
 </div>
 
+<!-- ═══ PANEL DE FAVORITOS ═══ -->
+<div class="cart-overlay" id="favOverlay"></div>
+<div class="fav-panel" id="favPanel">
+  <div class="cart-header">
+    <div class="cart-header-left">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.6"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z"/></svg>
+      <div><h3>Mis Favoritos</h3><div class="cart-header-sub">Tejidos con alma · Nicolle Sáenz</div></div>
+    </div>
+    <button class="cart-close" id="favClose">×</button>
+  </div>
+  <div class="fav-items" id="favItems"></div>
+</div>
+
+<!-- ═══ LOGIN / REGISTRO ═══ -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-modal">
+    <button class="auth-close" id="authClose" aria-label="Cerrar">×</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" type="button">Iniciar sesión</button>
+      <button class="auth-tab" id="tabRegister" type="button">Crear cuenta</button>
+    </div>
+
+    <form class="auth-form active" id="loginForm">
+      <div class="auth-title">Bienvenida de vuelta</div>
+      <div class="auth-subtitle">Ingresa para ver tus pedidos y favoritos</div>
+      <div class="auth-field">
+        <label for="loginEmail">Correo o celular</label>
+        <input type="text" id="loginEmail" autocomplete="username" required/>
+      </div>
+      <div class="auth-field">
+        <label for="loginPassword">Contraseña</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required/>
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="auth-submit" type="submit" id="loginSubmit">Iniciar sesión</button>
+      <div class="auth-switch">¿Aún no tienes cuenta? <a id="goRegister">Regístrate</a></div>
+    </form>
+
+    <form class="auth-form" id="registerForm">
+      <div class="auth-title">Crea tu cuenta</div>
+      <div class="auth-subtitle">Para guardar tus favoritos y agilizar tus compras</div>
+      <div class="auth-field">
+        <label for="registerName">Nombre</label>
+        <input type="text" id="registerName" autocomplete="name" required/>
+      </div>
+      <div class="auth-field">
+        <label for="registerEmail">Correo o celular</label>
+        <input type="text" id="registerEmail" autocomplete="username" required/>
+      </div>
+      <div class="auth-field">
+        <label for="registerPassword">Contraseña</label>
+        <input type="password" id="registerPassword" autocomplete="new-password" required/>
+      </div>
+      <div class="auth-error" id="registerError"></div>
+      <button class="auth-submit" type="submit" id="registerSubmit">Crear cuenta</button>
+      <div class="auth-switch">¿Ya tienes cuenta? <a id="goLogin">Inicia sesión</a></div>
+    </form>
+  </div>
+</div>
+
 <!-- WA FLOAT - EXACTAMENTE IGUAL -->
 <a id="wa-float" href="https://wa.me/573015967607?text=Hola%20Nicolle%20✨%20vi%20tu%20portafolio%20y%20estoy%20interesado%20en%20tus%20productos%20💎%20¿Me%20podrías%20dar%20más%20información?" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -593,11 +758,21 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
     <li><a href="#servicios">Creaciones</a></li>
     <li><a href="#instagram">Instagram</a></li>
     <li><a href="#contacto">Contacto</a></li>
+    <li><button class="nav-fav" id="navFavBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z"/></svg> <span id="navFavCount" class="fav-count" style="display:none">0</span></button></li>
+    <li><button class="nav-account" id="navAccountBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5S19 16 19 20"/></svg><span id="navAccountLabel">Ingresar</span></button></li>
   </ul>
 </nav>
 
 <!-- HERO -->
 <section id="hero">
+  <div id="hero-video-wrap" aria-hidden="true">
+    <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="https://assets.mixkit.co/videos/47075/47075-thumb-360-2.jpg"></video>
+    <div class="hero-video-overlay"></div>
+    <div class="hero-video-controls">
+      <button class="hero-video-toggle" id="heroVideoToggle" type="button" aria-label="Pausar video de fondo"></button>
+      <button class="hero-video-toggle" id="heroMuteToggle" type="button" aria-label="Activar sonido del video"></button>
+    </div>
+  </div>
   <svg id="hero-mandala" viewBox="0 0 900 900" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <g stroke="#c9a227">
       <circle cx="450" cy="450" r="430" stroke-width=".8"/>
@@ -656,8 +831,12 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
   <div class="hero-stats">
     <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Hecho a mano</div></div>
     <div class="stat-item"><div class="stat-num">8+</div><div class="stat-label">Categorías</div></div>
-    <div class="stat-item"><div class="stat-num">🇨🇴</div><div class="stat-label">Envíos Colombia</div></div>
+    <div class="stat-item"><div class="stat-num"><svg class="pico" width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" style="vertical-align:-0.28em"><path d="M12 21s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z" stroke="#c9a227" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.4" fill="#c9a227"/></svg></div><div class="stat-label">Envíos Colombia</div></div>
   </div>
+  <a href="#servicios" class="hero-scroll-cue" aria-label="Desplázate para ver las creaciones">
+    <span>Descubre</span>
+    <div class="hero-scroll-mouse"><div class="hero-scroll-dot"></div></div>
+  </a>
 </section>
 
 <div class="wave-sep"><svg viewBox="0 0 1200 50" preserveAspectRatio="none"><path d="M0 25 Q100 5 200 25 Q300 45 400 25 Q500 5 600 25 Q700 45 800 25 Q900 5 1000 25 Q1100 45 1200 25" fill="none" stroke="#c9a227" stroke-width=".8" opacity=".22"/></svg></div>
@@ -672,12 +851,12 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
         <blockquote class="cita">"Entrelazo redes y puntadas en diferentes lugares de Colombia, combinando técnicas de viajeros, colegas del oficio y propias."</blockquote>
         <p class="sec-texto">Soy <strong>tejedora artesana en macramé, crochet y mostacilla</strong>. Creo <strong>manillas tejidas a mano, collares con piedras preciosas, aretes, anillos y accesorios únicos</strong> en Madrid, Cundinamarca.<br/><br/>Trabajo con <strong>cuarzos, oro, esmeraldas y plata</strong> para crear <strong>joyería artesanal</strong> que cuenta historias. Cada pieza es un <strong>tejido con alma</strong>, único y hecho a mano.<br/><br/><em>✨ Manillas tejidas Colombia · Joyas artesanales · Envíos a todo el país ✨</em></p>
         <div class="tags-row">
-          <span class="tag">🪬 Macramé</span>
-          <span class="tag">🧶 Crochet</span>
-          <span class="tag">💎 Mostacilla</span>
-          <span class="tag">✨ Cuarzos</span>
-          <span class="tag">🌿 Orgánico</span>
-          <span class="tag">🇨🇴 Colombia</span>
+          <span class="tag"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.5" fill="#e8c84a"/><circle cx="17.5" cy="6.5" r="1.5" fill="#e8c84a"/><circle cx="19.5" cy="12" r="1.5" fill="#e8c84a"/><circle cx="17.5" cy="17.5" r="1.5" fill="#e8c84a"/><circle cx="12" cy="19.5" r="1.5" fill="#e8c84a"/><circle cx="6.5" cy="17.5" r="1.5" fill="#e8c84a"/><circle cx="4.5" cy="12" r="1.5" fill="#e8c84a"/><circle cx="6.5" cy="6.5" r="1.5" fill="#e8c84a"/></svg> Macramé</span>
+          <span class="tag"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none"><path d="M3 8c2 2 4-2 6 0s4-2 6 0 4-2 6 0" stroke="#e8c84a" stroke-width="1.6" stroke-linecap="round"/><path d="M9 8v7a3 3 0 003 3" stroke="#e8c84a" stroke-width="1.6" stroke-linecap="round"/></svg> Crochet</span>
+          <span class="tag"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none"><path d="M4 9l4-5h8l4 5-10 11L4 9z" stroke="#e8c84a" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 9h16M9 4l3 5 3-5M8 9l4 11 4-11" stroke="#e8c84a" stroke-width="1"/></svg> Mostacilla</span>
+          <span class="tag"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24"><path d="M12 2c.6 4 2.5 6 6.5 6.6-4 .6-5.9 2.5-6.5 6.6-.6-4.1-2.5-6-6.5-6.6C9.5 8 11.4 6.1 12 2z" fill="#e8c84a"/></svg> Cuarzos</span>
+          <span class="tag"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none"><path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15z" stroke="#e8c84a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19c3-5 7-9 12-12" stroke="#e8c84a" stroke-width="1.3" stroke-linecap="round"/></svg> Orgánico</span>
+          <span class="tag"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z" stroke="#e8c84a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.3" fill="#e8c84a"/></svg> Colombia</span>
         </div>
       </div>
       <div class="reveal sobre-img-wrap" style="transition-delay:.15s">
@@ -730,19 +909,19 @@ footer p{font-size:.7rem;opacity:.5;font-family:'Raleway',sans-serif;line-height
       <p class="ig-tagline">Tejidos con alma · Cada pieza una historia · Madrid, Colombia</p>
       <div class="ig-stats">
         <div class="ig-stat">
-          <span class="ig-stat-num">✨</span>
+          <span class="ig-stat-num"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24"><path d="M12 2c.6 4 2.5 6 6.5 6.6-4 .6-5.9 2.5-6.5 6.6-.6-4.1-2.5-6-6.5-6.6C9.5 8 11.4 6.1 12 2z" fill="#e8c84a"/></svg></span>
           <span class="ig-stat-label">Creaciones únicas</span>
         </div>
         <div class="ig-stat">
-          <span class="ig-stat-num">🪬</span>
+          <span class="ig-stat-num"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.5" fill="#e8c84a"/><circle cx="17.5" cy="6.5" r="1.5" fill="#e8c84a"/><circle cx="19.5" cy="12" r="1.5" fill="#e8c84a"/><circle cx="17.5" cy="17.5" r="1.5" fill="#e8c84a"/><circle cx="12" cy="19.5" r="1.5" fill="#e8c84a"/><circle cx="6.5" cy="17.5" r="1.5" fill="#e8c84a"/><circle cx="4.5" cy="12" r="1.5" fill="#e8c84a"/><circle cx="6.5" cy="6.5" r="1.5" fill="#e8c84a"/></svg></span>
           <span class="ig-stat-label">Tejido a mano</span>
         </div>
         <div class="ig-stat">
-          <span class="ig-stat-num">💛</span>
+          <span class="ig-stat-num"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z" stroke="#e8c84a" stroke-width="1.4"/></svg></span>
           <span class="ig-stat-label">Con amor</span>
         </div>
         <div class="ig-stat">
-          <span class="ig-stat-num">🇨🇴</span>
+          <span class="ig-stat-num"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z" stroke="#e8c84a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.3" fill="#e8c84a"/></svg></span>
           <span class="ig-stat-label">Colombia</span>
         </div>
       </div>
@@ -859,6 +1038,238 @@ function showToast(m,type=''){
 }
 function escHtml(s){if(!s)return'';return s.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');}
 function sanitizeMd(s){return escHtml(s).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');}
+
+/* ═══════════════════════════════════
+   🎨 ÍCONOS PREMIUM (reemplazan emojis por SVG hechos a mano)
+═══════════════════════════════════ */
+function svgIcon(name, c) {
+  const D = {
+    bracelet: `<circle cx="12" cy="4.5" r="1.5" fill="${c}"/><circle cx="17.5" cy="6.5" r="1.5" fill="${c}"/><circle cx="19.5" cy="12" r="1.5" fill="${c}"/><circle cx="17.5" cy="17.5" r="1.5" fill="${c}"/><circle cx="12" cy="19.5" r="1.5" fill="${c}"/><circle cx="6.5" cy="17.5" r="1.5" fill="${c}"/><circle cx="4.5" cy="12" r="1.5" fill="${c}"/><circle cx="6.5" cy="6.5" r="1.5" fill="${c}"/>`,
+    necklace: `<path d="M4 5c0 5 3.5 8 8 8s8-3 8-8" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 13l-3 5 3 3 3-3-3-5z" fill="${c}"/>`,
+    backpack: `<rect x="5" y="8" width="14" height="13" rx="3" stroke="${c}" stroke-width="1.6" fill="none"/><path d="M8 8V6a4 4 0 018 0v2" stroke="${c}" stroke-width="1.6" fill="none"/><rect x="9.5" y="12" width="5" height="4" rx="1" stroke="${c}" stroke-width="1.3" fill="none"/>`,
+    scarf: `<path d="M3 8c2 2 4-2 6 0s4-2 6 0 4-2 6 0" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M9 8v7a3 3 0 003 3" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 19l3-3M9 19l3-3" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/>`,
+    leaf: `<path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15z" stroke="${c}" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M5 19c3-5 7-9 12-12" stroke="${c}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+    sparkle: `<path d="M12 2c.6 4 2.5 6 6.5 6.6-4 .6-5.9 2.5-6.5 6.6-.6-4.1-2.5-6-6.5-6.6C9.5 8 11.4 6.1 12 2z" fill="${c}"/>`,
+    gem: `<path d="M4 9l4-5h8l4 5-10 11L4 9z" stroke="${c}" stroke-width="1.4" fill="none" stroke-linejoin="round"/><path d="M4 9h16M9 4l3 5 3-5M8 9l4 11 4-11" stroke="${c}" stroke-width="1"/>`,
+    palette: `<path d="M12 3a9 8 0 100 16c1.4 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17c2.2 0 4-1.6 4-4.4C21 5.7 17 3 12 3z" stroke="${c}" stroke-width="1.4" fill="none"/><circle cx="7.5" cy="10.5" r="1.1" fill="${c}"/><circle cx="10.5" cy="7" r="1.1" fill="${c}"/><circle cx="15" cy="7.5" r="1.1" fill="${c}"/>`,
+    heart: `<path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z" stroke="${c}" stroke-width="1.4" fill="none"/>`,
+    pin: `<path d="M12 21s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z" stroke="${c}" stroke-width="1.5" fill="none" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.3" fill="${c}"/>`,
+    play: `<path d="M8 5l12 7-12 7V5z" fill="${c}"/>`,
+    pause: `<rect x="6" y="5" width="4" height="14" fill="${c}"/><rect x="14" y="5" width="4" height="14" fill="${c}"/>`,
+    volume: `<path d="M4 9v6h4l5 4V5L8 9H4z" fill="${c}"/><path d="M16.5 9.2a4 4 0 010 5.6" stroke="${c}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M19 6.8a8 8 0 010 10.4" stroke="${c}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+    mute: `<path d="M4 9v6h4l5 4V5L8 9H4z" fill="${c}"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`,
+    cart: `<path d="M3 4h2l2.6 12.4a2 2 0 002 1.6h7.6a2 2 0 002-1.6L21 8H6" stroke="${c}" stroke-width="1.4" fill="none" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.3" fill="${c}"/><circle cx="17" cy="20" r="1.3" fill="${c}"/>`
+  };
+  return `<svg class="pico" width="1em" height="1em" viewBox="0 0 24 24">${D[name] || ''}</svg>`;
+}
+const pico = (name) => svgIcon(name, '#e8c84a');
+const picoCC = (name) => svgIcon(name, 'currentColor');
+const EMOJI_TO_ICON = {
+  '🪬':'bracelet','📿':'necklace','🎒':'backpack','🧣':'scarf','🌿':'leaf','🍃':'leaf',
+  '✨':'sparkle','💛':'heart','💚':'heart','💎':'gem','🔮':'gem','🎨':'palette','🇨🇴':'pin','📍':'pin'
+};
+function iconify(text, color) {
+  if (!text) return text;
+  let out = text;
+  Object.keys(EMOJI_TO_ICON).forEach(emoji => {
+    if (out.indexOf(emoji) !== -1) out = out.split(emoji).join(svgIcon(EMOJI_TO_ICON[emoji], color === 'currentColor' ? 'currentColor' : '#e8c84a'));
+  });
+  return out;
+}
+
+/* ═══════════════════════════════════
+   👤 AUTENTICACIÓN (Login / Registro) — comparte sesión y backend con /landing
+═══════════════════════════════════ */
+let authUser = null;
+try { const a = localStorage.getItem('auth_nicolle'); if (a) authUser = JSON.parse(a); } catch(e) {}
+
+function saveAuth(user, token) {
+  authUser = Object.assign({}, user, { token });
+  try { localStorage.setItem('auth_nicolle', JSON.stringify(authUser)); } catch(e) {}
+  updateAuthUI();
+  loadFavoritesFromServer();
+}
+function clearAuth() {
+  authUser = null;
+  try { localStorage.removeItem('auth_nicolle'); } catch(e) {}
+  updateAuthUI();
+  wishlist = [];
+  updateFavUI();
+  refreshWishButtonsUI();
+}
+function updateAuthUI() {
+  const label = document.getElementById('navAccountLabel');
+  if (!label) return;
+  label.textContent = authUser ? (authUser.name ? authUser.name.split(' ')[0] : 'Mi cuenta') : 'Ingresar';
+}
+function openAuth(mode) { document.getElementById('authOverlay').classList.add('open'); switchAuthTab(mode || 'login'); }
+function closeAuth() { document.getElementById('authOverlay').classList.remove('open'); }
+function switchAuthTab(mode) {
+  const isLogin = mode === 'login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').classList.toggle('active', isLogin);
+  document.getElementById('registerForm').classList.toggle('active', !isLogin);
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('registerError').textContent = '';
+}
+
+async function restoreSession() {
+  try {
+    const r = await fetch('/api/auth/me');
+    const d = await r.json();
+    if (d.success && d.user) {
+      authUser = Object.assign({}, d.user, { token: (authUser && authUser.token) || '' });
+      try { localStorage.setItem('auth_nicolle', JSON.stringify(authUser)); } catch(e) {}
+    } else {
+      authUser = null;
+      try { localStorage.removeItem('auth_nicolle'); } catch(e) {}
+    }
+    updateAuthUI();
+  } catch (e) { /* sin conexión: se mantiene el estado local como último recurso */ }
+  loadFavoritesFromServer();
+}
+
+/* ═══════════════════════════════════
+   ❤️ FAVORITOS — ligados a la cuenta del servidor, JAMÁS al navegador
+═══════════════════════════════════ */
+let wishlist = []; // [{url, nombre, precio}]
+function isWished(url) { return wishlist.some(w => w.url === url); }
+
+async function toggleWish(item) {
+  if (!authUser) {
+    showToast('💛 Inicia sesión para guardar tus favoritos');
+    openAuth('login');
+    return;
+  }
+  try {
+    const r = await fetch('/api/favorites/toggle', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: item.url, nombre: item.nombre, precio: item.precio })
+    });
+    if (r.status === 401) {
+      wishlist = []; updateAuthUI(); updateFavUI(); refreshWishButtonsUI();
+      showToast('💛 Tu sesión expiró, inicia sesión de nuevo'); openAuth('login'); return;
+    }
+    const d = await r.json();
+    if (d.success) {
+      wishlist = d.favorites || [];
+      showToast(d.action === 'added' ? '❤️ Guardado en favoritos' : 'Quitado de favoritos', d.action === 'added' ? 'success' : '');
+    } else { showToast(d.error || 'No se pudo actualizar', 'error'); }
+  } catch (e) { showToast('⚠️ Error de conexión', 'error'); }
+  updateFavUI();
+  refreshWishButtonsUI();
+}
+
+async function loadFavoritesFromServer() {
+  if (!authUser) { wishlist = []; updateFavUI(); refreshWishButtonsUI(); return; }
+  try {
+    const r = await fetch('/api/favorites');
+    const d = await r.json();
+    wishlist = (r.ok && d.success) ? (d.favorites || []) : [];
+  } catch (e) { wishlist = []; }
+  updateFavUI();
+  refreshWishButtonsUI();
+}
+
+function refreshWishButtonsUI() {
+  document.querySelectorAll('.wish-mini[data-url]').forEach(btn => {
+    btn.classList.toggle('active', isWished(btn.dataset.url));
+  });
+}
+
+function updateFavUI() {
+  const countEl = document.getElementById('navFavCount');
+  if (countEl) { countEl.textContent = wishlist.length; countEl.style.display = wishlist.length ? 'flex' : 'none'; }
+  const items = document.getElementById('favItems');
+  if (!items) return;
+  if (!authUser) {
+    items.innerHTML = `<div class="cart-empty-state"><div class="cart-empty-icon">${pico('heart')}</div><div class="cart-empty-text">Inicia sesión para guardar y ver tus favoritos<br/><span style="opacity:.6">Cada cuenta tiene los suyos ✨</span></div></div>`;
+    return;
+  }
+  if (!wishlist.length) {
+    items.innerHTML = `<div class="cart-empty-state"><div class="cart-empty-icon">${pico('heart')}</div><div class="cart-empty-text">Aún no tienes favoritos<br/><span style="opacity:.6">Toca el corazón en cualquier pieza ✨</span></div></div>`;
+    return;
+  }
+  items.innerHTML = wishlist.map((w, i) => `
+    <div class="fav-item">
+      <img src="${escHtml(w.url)}" alt="${escHtml(w.nombre)}"/>
+      <div class="cart-item-info">
+        <div class="cart-item-title">${escHtml(w.nombre)}</div>
+        <div class="cart-item-price-line">${formatCOP(w.precio)}</div>
+      </div>
+      <div class="cart-item-right" style="flex-direction:row;gap:.4rem">
+        <button class="qty-btn fav-add" data-i="${i}" aria-label="Agregar al carrito">${picoCC('cart')}</button>
+        <button class="cart-item-remove fav-remove" data-i="${i}" aria-label="Quitar">✕</button>
+      </div>
+    </div>`).join('');
+  items.querySelectorAll('.fav-remove').forEach(btn => { btn.addEventListener('click', () => toggleWish(wishlist[+btn.dataset.i])); });
+  items.querySelectorAll('.fav-add').forEach(btn => { btn.addEventListener('click', () => { const w = wishlist[+btn.dataset.i]; agregarAlCarrito(w.nombre, w.precio, w.url, ''); }); });
+}
+
+function openFav() { document.getElementById('favPanel').classList.add('open'); document.getElementById('favOverlay').classList.add('open'); updateFavUI(); }
+function closeFav() { document.getElementById('favPanel').classList.remove('open'); document.getElementById('favOverlay').classList.remove('open'); }
+
+/* ═══════════════════════════════════
+   🎬 VIDEO HERO — manos tejiendo
+═══════════════════════════════════ */
+function setupHeroVideo() {
+  const heroVideo = document.getElementById('hero-video');
+  const heroToggle = document.getElementById('heroVideoToggle');
+  const heroMuteToggle = document.getElementById('heroMuteToggle');
+  if (!heroVideo) return;
+  heroVideo.src = 'https://assets.mixkit.co/videos/47075/47075-360.mp4';
+  heroVideo.load();
+  heroVideo.addEventListener('loadeddata', () => heroVideo.classList.add('loaded'), { once:true });
+  const p = heroVideo.play();
+  if (p && p.catch) p.catch(() => {});
+  heroVideo.addEventListener('error', () => {
+    const wrap = document.getElementById('hero-video-wrap');
+    if (wrap) wrap.style.display = 'none';
+  }, { once:true });
+
+  if (heroToggle) {
+    const setToggleIcon = paused => { heroToggle.innerHTML = paused ? picoCC('play') : picoCC('pause'); };
+    setToggleIcon(false);
+    heroToggle.addEventListener('click', () => {
+      if (heroVideo.paused) { heroVideo.play().catch(() => {}); setToggleIcon(false); delete heroVideo.dataset.userPaused; }
+      else { heroVideo.pause(); setToggleIcon(true); heroVideo.dataset.userPaused = '1'; }
+    });
+  }
+  if (heroMuteToggle) {
+    const setMuteIcon = muted => { heroMuteToggle.innerHTML = muted ? picoCC('mute') : picoCC('volume'); };
+    setMuteIcon(heroVideo.muted);
+    heroMuteToggle.addEventListener('click', () => { heroVideo.muted = !heroVideo.muted; setMuteIcon(heroVideo.muted); });
+  }
+
+  const wrap = document.getElementById('hero-video-wrap');
+  const hero = document.getElementById('hero');
+  if (wrap && hero && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let ticking = false;
+    function update() {
+      const rect = hero.getBoundingClientRect();
+      const heroHeight = hero.offsetHeight || 1;
+      const scrolled = Math.min(Math.max(-rect.top, 0), heroHeight);
+      const progress = scrolled / heroHeight;
+      const eased = 1 - Math.pow(1 - progress, 2);
+      wrap.style.transform = `translateY(${scrolled * 0.3}px) scale(${1 + eased * 0.05})`;
+      wrap.style.opacity = String(Math.max(1 - eased * 0.9, 0.12));
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } }, { passive:true });
+    update();
+  }
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!heroVideo.dataset.userPaused) {
+          if (entry.isIntersecting) heroVideo.play().catch(() => {});
+          else heroVideo.pause();
+        }
+      });
+    }, { threshold: 0.05 }).observe(hero);
+  }
+}
 
 /* ══════ CARRITO - WORLD CLASS ══════ */
 let carrito=[];
@@ -991,11 +1402,18 @@ function renderGallery(slug,images){
     wrap.innerHTML=`
       <img src="${escHtml(url)}" alt="${escHtml(nombre)}" loading="lazy"/>
       <button class="del-btn" data-pid="${escHtml(img.public_id)}" aria-label="Eliminar">✕</button>
+      <button class="wish-mini${isWished(url)?' active':''}" type="button" data-url="${escHtml(url)}" aria-label="Guardar en favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.5-9C.8 7.6 3 4 6.5 4c2 0 3.5 1.2 4.5 2.7C12 5.2 13.5 4 15.5 4 19 4 21.2 7.6 19.5 11c-2.5 4.6-7.5 9-7.5 9z"/></svg></button>
       <button class="btn-add-cart" aria-label="Agregar al carrito">🛒 Agregar</button>
       <div class="producto-info-overlay">
         <span class="producto-nombre">${escHtml(nombre)}</span>
         <span class="producto-precio">${formatCOP(precio)}</span>
       </div>`;
+
+    // ❤️ Favoritos (ligados a la cuenta)
+    wrap.querySelector('.wish-mini').addEventListener('click', async e => {
+      e.stopPropagation();
+      await toggleWish({ url, nombre, precio });
+    });
     
     // Click en imagen → lightbox
     wrap.querySelector('img').addEventListener('click',()=>{
@@ -1115,10 +1533,10 @@ function buildCards(){
     card.style.transitionDelay=(i*0.065)+'s';
     card.innerHTML=`
       <div class="card-head">
-        <span class="card-i">${cat.icon}</span>
+        <span class="card-i">${iconify(cat.icon)}</span>
         <h3 class="card-t">${cat.title}</h3>
         <p class="card-d">${cat.desc}</p>
-        <span class="card-price">💰 ${cat.price}</span>
+        <span class="card-price"><svg class="pico" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.3c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8c0 2.4-5 1.6-5 4 0 1 1 1.8 2.5 1.8s2.5-.8 2.5-1.8"/></svg> ${cat.price}</span>
       </div>
       <div class="card-gallery">
         <div class="gallery-grid" id="gallery-${cat.slug}">
@@ -1146,7 +1564,11 @@ function buildCards(){
           <p style="font-family:'Raleway',sans-serif;font-size:.65rem;color:var(--oro-suave);opacity:.65">Subir fotos del producto</p>
           <span class="upload-msg" id="umsg-${cat.slug}"></span>
         </div>
-      </div>`;
+      </div>
+      <a class="card-more" href="/landing?s=${cat.slug}">
+        <span>Ver toda la colección</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>`;
     
     grid.appendChild(card);
     
@@ -1228,6 +1650,75 @@ document.addEventListener('click',e=>{
   if(chatOpen&&!win.contains(e.target)&&!sun.contains(e.target))toggleChat();
 });
 document.getElementById('cartFloat').addEventListener('click',openCart);
+document.getElementById('navFavBtn').addEventListener('click', openFav);
+document.getElementById('favClose').addEventListener('click', closeFav);
+document.getElementById('favOverlay').addEventListener('click', closeFav);
+
+document.getElementById('navAccountBtn').addEventListener('click', () => {
+  if (authUser) {
+    if (confirm(`Hola ${authUser.name || ''} 👋 ¿Quieres cerrar sesión?`)) {
+      fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      clearAuth();
+      showToast('Sesión cerrada');
+    }
+  } else {
+    openAuth('login');
+  }
+});
+document.getElementById('authClose').addEventListener('click', closeAuth);
+document.getElementById('authOverlay').addEventListener('click', e => { if (e.target.id === 'authOverlay') closeAuth(); });
+document.getElementById('tabLogin').addEventListener('click', () => switchAuthTab('login'));
+document.getElementById('tabRegister').addEventListener('click', () => switchAuthTab('register'));
+document.getElementById('goRegister').addEventListener('click', () => switchAuthTab('register'));
+document.getElementById('goLogin').addEventListener('click', () => switchAuthTab('login'));
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('loginSubmit');
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = 'Ingresando...';
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const d = await r.json();
+    if (d.success) {
+      saveAuth(d.user || { name: email }, d.token);
+      showToast(`💛 ¡Bienvenida de nuevo${d.user && d.user.name ? ', ' + d.user.name.split(' ')[0] : ''}!`, 'success');
+      closeAuth();
+    } else { errEl.textContent = d.error || 'Correo o contraseña incorrectos'; }
+  } catch (err) { errEl.textContent = 'No pudimos conectar con el servidor. Intenta de nuevo.'; }
+  btn.disabled = false; btn.textContent = 'Iniciar sesión';
+});
+
+document.getElementById('registerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('registerName').value.trim();
+  const email = document.getElementById('registerEmail').value.trim();
+  const password = document.getElementById('registerPassword').value;
+  const errEl = document.getElementById('registerError');
+  const btn = document.getElementById('registerSubmit');
+  errEl.textContent = '';
+  if (password.length < 6) { errEl.textContent = 'La contraseña debe tener al menos 6 caracteres'; return; }
+  btn.disabled = true; btn.textContent = 'Creando cuenta...';
+  try {
+    const r = await fetch('/api/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    });
+    const d = await r.json();
+    if (d.success) {
+      saveAuth(d.user || { name, email }, d.token);
+      showToast(`✨ ¡Cuenta creada, bienvenida ${name.split(' ')[0]}!`, 'success');
+      closeAuth();
+    } else { errEl.textContent = d.error || 'No se pudo crear la cuenta'; }
+  } catch (err) { errEl.textContent = 'No pudimos conectar con el servidor. Intenta de nuevo.'; }
+  btn.disabled = false; btn.textContent = 'Crear cuenta';
+});
 document.getElementById('cartClose').addEventListener('click',closeCart);
 document.getElementById('cartOverlay').addEventListener('click',closeCart);
 document.getElementById('clearCartBtn').addEventListener('click',vaciarCarrito);
@@ -1239,6 +1730,10 @@ document.getElementById('lightbox').onclick=e=>{if(e.target.id==='lightbox')docu
 try{const s=localStorage.getItem('carrito_nicolle');if(s)carrito=JSON.parse(s);}catch(e){}
 buildCards();
 updateCartUI();
+updateAuthUI();
+updateFavUI();
+restoreSession();
+setupHeroVideo();
 sendWelcome();
 setupReveal();
 </script>
